@@ -1,6 +1,6 @@
 # API CardioPulse
 
-Servicio FastAPI que calcula el riesgo cardiovascular educativo, guarda el historial del usuario, sincroniza entre dispositivos, genera reportes para el médico y da consejos.
+Servicio FastAPI que calcula el riesgo cardiovascular educativo, guarda el historial del usuario (fuente única de datos), genera reportes para el médico y da consejos. La app no guarda datos de salud en el teléfono: los pide a esta API cada vez.
 
 Documentación interactiva: `http://127.0.0.1:8000/docs` (con el servidor corriendo).
 Contrato OpenAPI versionado: `../contracts/openapi.json`.
@@ -182,19 +182,19 @@ El script falla si alguna ruta no tiene resumen.
 | POST | `/v1/perfiles` | Crear un perfil | 🔒 · Sincronización |
 | POST | `/v1/consultas` | Registrar una consulta | 🔒 · Sincronización |
 | POST | `/v1/evaluaciones` | Evaluar un chequeo y guardarlo | 🔒 · Sincronización |
-| POST | `/v1/sync/push` | Enviar cambios del dispositivo | 🔒 · Sincronización |
-| GET | `/v1/sync/pull` | Recibir cambios del servidor | 🔒 · Sincronización |
+| POST | `/v1/sync/push` | Enviar cambios en lote (no usado por la app actual) | 🔒 · Sincronización |
+| GET | `/v1/sync/pull` | Recibir cambios en lote (no usado por la app actual) | 🔒 · Sincronización |
 | GET | `/v1/historial` | Historial de un perfil | 🔒 |
 | GET | `/v1/historial/comparar` | Comparar dos evaluaciones | 🔒 |
 | GET | `/v1/graficas/riesgo` | Serie de riesgo en el tiempo | 🔒 |
 | GET | `/v1/graficas/variables` | Serie de variables clínicas | 🔒 |
 | GET | `/v1/graficas/distribucion` | Evaluaciones por categoría | 🔒 |
-| GET | `/v1/perfiles/{id}/guia` | Preguntas para la consulta | 🔒 |
-| POST | `/v1/perfiles/{id}/recomendaciones` | Consejos personalizados (Gemini) | 🔒 · Gemini |
+| GET | `/v1/perfiles/{perfil_id}/guia` | Preguntas para la consulta | 🔒 |
+| POST | `/v1/perfiles/{perfil_id}/recomendaciones` | Consejos personalizados (Gemini) | 🔒 · Gemini |
 | POST | `/v1/reportes` | Crear enlace de reporte para el médico | 🔒 · Compartir reporte |
 | GET | `/v1/reportes` | Listar mis reportes activos | 🔒 |
-| DELETE | `/v1/reportes/{id}` | Revocar un reporte | 🔒 |
-| GET | `/v1/reportes/{id}/accesos` | Ver cuándo se abrió un reporte | 🔒 |
+| DELETE | `/v1/reportes/{report_id}` | Revocar un reporte | 🔒 |
+| GET | `/v1/reportes/{report_id}/accesos` | Ver cuándo se abrió un reporte | 🔒 |
 | GET | `/v1/reportes/publico/{token}` | Ver el reporte (médico, sin cuenta) | Ninguno |
 | GET | `/v1/export` | Exportar todos mis datos | 🔒 |
 

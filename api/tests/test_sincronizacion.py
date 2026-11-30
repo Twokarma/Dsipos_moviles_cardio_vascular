@@ -1,7 +1,7 @@
 """Pruebas de sincronización, reportes compartidos, aislamiento y borrado en cascada."""
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 

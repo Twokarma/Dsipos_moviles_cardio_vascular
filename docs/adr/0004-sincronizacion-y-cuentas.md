@@ -1,8 +1,35 @@
 # ADR 0004 · Sincronización entre dispositivos, cuentas con Google y compartir con el médico
 
-**Estado:** aceptada el 2026-11-29
+**Estado:** aceptada el 2026-11-29; actualizada el mismo día (ver *Actualización: sin base de datos en el teléfono*)
 **Fecha:** 2026-11-29
 **Reemplaza parcialmente:** la decisión de "sin cuentas y datos solo en el teléfono" del MVP local (ver ADR 0002 y 0003).
+
+## Actualización: sin base de datos en el teléfono
+
+**Decisión:** la app no guarda datos de salud en el teléfono. El servidor es la única fuente de datos. La app pide todo a la API cada vez que lo necesita y solo funciona con conexión.
+
+**Motivos:**
+
+- La app no debe funcionar sin internet, según lo indicó el equipo.
+- Una sola copia de los datos reduce el riesgo de fuga en el dispositivo y evita conflictos de sincronización.
+- Varios dispositivos del mismo usuario ven la misma información sin sincronizar nada.
+
+**Qué cambia respecto de la propuesta original:**
+
+- Se elimina el esquema local `schema.sql`. La versión 1 se conserva en `docs/referencias/schema-local-v1.sql`, solo como referencia.
+- Se quitan del front `sqflite_sqlcipher`, `path`, `path_provider` y `crypto`. Se conserva `flutter_secure_storage` para guardar el token de sesión de Google.
+- No hay cola de cambios pendientes, ni campo `pendiente`, ni migración local a la versión 2.
+- `POST /v1/sync/push` y `GET /v1/sync/pull` siguen en la API, pero la app no los necesita. Se pueden retirar en una versión futura.
+- El respaldo es la exportación `GET /v1/export`, en JSON. Ya no hay copia cifrada en el dispositivo.
+- Mientras la app está abierta, los datos de salud viven solo en memoria. Al cerrarla no quedan en el teléfono.
+- Los requisitos RF-10.1 (base local cifrada) y RF-9.5 (respaldo cifrado en el dispositivo) del spec original quedan reemplazados por esta decisión.
+
+**Consecuencias:**
+
+- Sin conexión no se puede consultar ni crear nada.
+- Si el servidor no responde, la app no funciona.
+- Con el plan gratuito de Render, la primera petición tras 15 minutos de inactividad puede tardar cerca de un minuto.
+- La privacidad es más simple de explicar: los datos viven en un solo lugar, cifrado en la base del servidor y accesible solo con la cuenta del usuario.
 
 ## Contexto
 
@@ -34,9 +61,11 @@ Tablas principales, todas con `usuario_id` para aislar los datos:
 - `factores_evaluacion`, `consultas`: mismo diseño que en el dispositivo, con UUID.
 - `adjuntos`: fase posterior. Los archivos irían a almacenamiento de objetos cifrado, no a la base.
 
-La base local también se ajusta: cada fila recibe un UUID generado en el dispositivo, un `actualizado_en` y un borrado lógico `eliminado`. Esto requiere una migración del esquema a la versión 2.
+~~La base local también se ajusta: cada fila recibe un UUID generado en el dispositivo, un `actualizado_en` y un borrado lógico `eliminado`. Esto requiere una migración del esquema a la versión 2.~~ *(Superado: ya no hay base local; ver la actualización al inicio.)*
 
 ### 3. Sincronización
+
+*Nota: la app ya no usa estos endpoints; ver la actualización al inicio.*
 
 - `POST /v1/sync/push`: envía un lote de cambios (filas nuevas, actualizadas o borradas).
 - `GET /v1/sync/pull?desde=<fecha>`: devuelve los cambios del servidor desde esa fecha.
@@ -64,8 +93,8 @@ Esto cubre la necesidad de que el médico revise la información, sin verificar 
 
 ### 6. Respaldo
 
-- La sincronización cumple el respaldo de los datos recientes e historial.
-- Además, se mantiene la exportación cifrada del RF-9.5 para quien no quiera depender del servidor.
+- ~~La sincronización cumple el respaldo de los datos recientes e historial.~~ *(Superado: el servidor guarda los datos; ver la actualización.)*
+- El respaldo es la exportación `GET /v1/export`, que devuelve todos los datos del usuario en JSON. Es el mecanismo que el usuario puede guardar por su cuenta.
 
 ### 7. Consentimiento, borrado y privacidad
 
@@ -84,7 +113,7 @@ Esto cubre la necesidad de que el médico revise la información, sin verificar 
 ## Consecuencias
 
 - **La API deja de ser completamente sin estado.** Usa PostgreSQL para sincronización. Hay que actualizar el ADR de la estructura del backend.
-- **Cambia el esquema local.** Migración a la versión 2 con UUID, `actualizado_en` y `eliminado`.
+- ~~**Cambia el esquema local.** Migración a la versión 2 con UUID, `actualizado_en` y `eliminado`.~~ *(Superado: ya no hay esquema local.)*
 - **Hay costo mensual** de hosting de base de datos y de almacenamiento, aunque sea pequeño.
 - **Hay que escribir la política de privacidad** y revisarla antes de publicar la app.
 - **El modelo de datos gana complejidad.** Las pruebas de aislamiento entre usuarios pasan a ser obligatorias.
@@ -114,6 +143,7 @@ Los tokens de Google se verifican en el backend. El identificador del usuario es
 
 ## Referencias
 
+- Esquema local de la versión 1, conservado como referencia: `docs/referencias/schema-local-v1.sql`.
 - ADR 0002: modelo de 8 variables de chequeo rutinario.
 - ADR 0003: etiqueta invertida en el CSV.
 - Compromisos de Gemini: solo factores categorizados, sin valores exactos.

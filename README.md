@@ -1,6 +1,6 @@
 # CardioPulse
 
-Estimación educativa del riesgo cardiovascular a partir de un chequeo rutinario. Permite llevar historial, ver gráficas, sincronizar entre dispositivos, compartir un reporte con el médico y generar una guía de preguntas para la consulta.
+Estimación educativa del riesgo cardiovascular a partir de un chequeo rutinario. Permite llevar historial, ver gráficas, usar la misma cuenta desde varios dispositivos, compartir un reporte con el médico y generar una guía de preguntas para la consulta.
 
 > **Aviso:** es una herramienta educativa y preventiva. No sustituye el diagnóstico de un cardiólogo.
 
@@ -25,7 +25,7 @@ ml/  ──entrena──▶  api/artifacts/  ──carga──▶  api/ (FastAPI
 
 - El modelo se entrena una vez en `ml/` y la API lo carga al arrancar.
 - La app habla con la API por HTTP. Las rutas privadas usan el token de Google.
-- Los datos de salud viven en la base del servidor, filtrados por cuenta, y en el dispositivo.
+- Los datos de salud viven solo en la base del servidor, filtrados por cuenta. La app los pide a la API cada vez que los necesita.
 
 ## Orden para ejecutar todo (primera vez)
 
@@ -40,7 +40,7 @@ ml/  ──entrena──▶  api/artifacts/  ──carga──▶  api/ (FastAPI
 
 - **Modelo:** scikit-learn (Random Forest calibrado), SHAP para la explicación, pandas.
 - **Backend:** FastAPI, SQLAlchemy, Alembic, PostgreSQL (Neon), verificación de tokens de Google.
-- **Frontend:** Flutter y Dart, GetX, SQLite cifrado (sqflite_sqlcipher), Google Sign-In, fl_chart.
+- **Frontend:** Flutter y Dart, GetX, Google Sign-In, fl_chart. No guarda datos de salud en el teléfono (ver ADR 0004).
 - **Consejos:** Gemini (opcional, solo con consentimiento y clave), con reglas locales de respaldo.
 
 ## Documentación de decisiones
