@@ -1,5 +1,6 @@
+
 name: app_cardibascular
-description: "A new Flutter project."
+description: "Aplicación de seguimiento cardiovascular."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -7,18 +8,30 @@ environment:
   sdk: ^3.13.5
 
 dependencies:
-  dio: ^5.11.1                 # cliente HTTP hacia la API
-  fl_chart: ^1.3.2             # gráficas: evolución, comparación y distribución
   flutter:
     sdk: flutter
-  flutter_dotenv: ^6.0.2       # plantilla original; no guardar claves en la app
-  flutter_secure_storage: ^11.2.0  # token de sesión de Google, en almacenamiento seguro
-  get: ^4.7.3                  # estado, rutas e inyección de dependencias
-  get_storage: ^2.1.1          # plantilla original; no se usa para datos de salud
-  google_sign_in: ^7.2.0       # inicio de sesión con Google; entrega el ID token que usa la API
-  pdf: ^3.13.1                 # reporte PDF
-  printing: ^5.15.1            # vista previa e impresión del PDF
-  share_plus: ^13.3.1          # compartir el PDF
+
+  # Comunicación con API
+  dio: ^5.11.1
+
+  # Gráficas cardiovasculares
+  fl_chart: ^1.3.2
+
+  # Configuración y estado
+  flutter_dotenv: ^6.0.2
+  get: ^4.7.3
+  get_storage: ^2.1.1
+
+  # Autenticación y Google API
+  flutter_secure_storage: ^11.2.0
+  google_sign_in: ^6.3.0
+  googleapis: ^13.2.0
+  extension_google_sign_in_as_googleapis_auth: ^2.0.13
+
+  # Reportes PDF
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
