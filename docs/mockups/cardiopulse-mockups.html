@@ -1,0 +1,538 @@
+<title>CardioPulse · Mockups de la app</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Paleta: teal clínico para la marca, y verde, ámbar y rojo solo para el riesgo. */
+  :root {
+    --bg: #F4F8F7;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --line: #E2E8F0;
+    --primary: #0F766E;
+    --primary-soft: #CCFBF1;
+    --low: #15803D;
+    --low-soft: #DCFCE7;
+    --mid: #B45309;
+    --mid-soft: #FEF3C7;
+    --high: #B91C1C;
+    --high-soft: #FEE2E2;
+    --radius: 18px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 16px;
+  }
+  .shell { display: grid; grid-template-columns: 220px 1fr 360px; gap: 20px; max-width: 1400px; margin: 0 auto; min-height: 92vh; }
+  @media (max-width: 1100px) { .shell { grid-template-columns: 1fr; } }
+
+  /* Navegación */
+  .nav { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; position: sticky; top: 16px; align-self: start; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--primary); display: grid; place-items: center; }
+  .nav h4 { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .nav button {
+    display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink);
+    padding: 8px 10px; border-radius: 10px; font: inherit; cursor: pointer;
+  }
+  .nav button:hover { background: var(--bg); }
+  .nav button[aria-current="true"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* Escenario y teléfono */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .stage-title { align-self: stretch; }
+  .stage-title h1 { margin: 0; font-size: 22px; }
+  .stage-title p { margin: 4px 0 0; color: var(--muted); }
+  .phone { width: 330px; height: 680px; background: #0B1220; border-radius: 44px; padding: 12px; box-shadow: 0 24px 50px rgba(15,23,42,.18); }
+  .screen { width: 100%; height: 100%; background: var(--bg); border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; }
+  .statusbar { height: 34px; padding: 12px 22px 0; font-size: 11px; font-weight: 600; display: flex; justify-content: space-between; flex: none; }
+  .content { flex: 1; overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .content::-webkit-scrollbar { display: none; }
+  .tabbar { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding: 8px 0 12px; font-size: 10px; color: var(--muted); text-align: center; }
+  .tabbar b { color: var(--primary); display: block; }
+
+  /* Componentes */
+  .title { font-size: 20px; font-weight: 700; margin: 4px 0 0; }
+  .subtitle { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .btn { display: block; width: 100%; text-align: center; border: 0; border-radius: 14px; padding: 13px; background: var(--primary); color: #fff; font: 600 14px var(--font); cursor: pointer; }
+  .btn.ghost { background: var(--surface); color: var(--primary); border: 1px solid var(--primary); }
+  .btn.google { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .pill.low { background: var(--low-soft); color: var(--low); }
+  .pill.mid { background: var(--mid-soft); color: var(--mid); }
+  .pill.high { background: var(--high-soft); color: var(--high); }
+  .muted { color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .notice { background: #F1F5F9; border-left: 3px solid var(--primary); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+  .field label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+  .input { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 14px; display: flex; justify-content: space-between; }
+  .tip { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: 10px; font-weight: 700; margin-left: 4px; }
+  .steps { display: flex; gap: 6px; }
+  .steps span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+  .steps span.on { background: var(--primary); }
+  .toggle { width: 40px; height: 24px; border-radius: 999px; background: var(--line); position: relative; flex: none; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle.on { background: var(--primary); }
+  .toggle.on::after { left: 19px; }
+  .bar { display: grid; grid-template-columns: 96px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; }
+  .track { height: 8px; background: var(--line); border-radius: 4px; position: relative; }
+  .track i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .list-item:last-child { border-bottom: 0; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 700; }
+
+  /* Panel de endpoints */
+  .api { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; position: sticky; top: 16px; align-self: start; max-height: 92vh; overflow-y: auto; }
+  .api h3 { margin: 0 0 4px; font-size: 15px; }
+  .api > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+  .ep { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .ep code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .method { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-right: 6px; color: #fff; }
+  .m-get { background: #0369A1; }
+  .m-post { background: var(--primary); }
+  .m-delete { background: var(--high); }
+  .ep p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .resp-btn { margin-top: 10px; width: 100%; }
+  pre.resp { background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 12px; font-size: 11px; line-height: 1.5; overflow-x: auto; white-space: pre; margin: 10px 0 0; }
+  pre.resp[hidden] { display: none; }
+
+  /* Mapa de endpoints */
+  .map { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+  .map th, .map td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .map th { background: var(--bg); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .map code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
+  .wide { width: 100%; max-width: 980px; }
+</style>
+
+<div class="shell">
+  <aside class="nav" aria-label="Pantallas">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+    </span>CardioPulse</div>
+    <nav id="menu"></nav>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-title">
+      <h1 id="screen-title">Bienvenida</h1>
+      <p id="screen-note">Inicio de sesión con Google. Así entras a tu cuenta.</p>
+    </div>
+    <div class="phone" role="img" aria-label="Vista previa de la pantalla">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="content" id="content"></div>
+        <div class="tabbar" id="tabbar"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="api" aria-label="Endpoints de la pantalla">
+    <h3>Endpoints que usa esta pantalla</h3>
+    <p>Cada llamada se ejecuta con el token de Google cuando la ruta lo requiere.</p>
+    <div id="endpoints"></div>
+    <button class="btn ghost resp-btn" id="toggle-resp" type="button" aria-expanded="false">Ver respuesta de ejemplo</button>
+    <pre class="resp" id="resp" hidden></pre>
+  </aside>
+</div>
+
+<div class="wide" id="map-view" hidden>
+  <div class="card">
+    <h2 class="title" style="font-size:18px">Mapa de endpoints</h2>
+    <p class="subtitle">Los 26 endpoints de la API y la pantalla que los usa.</p>
+    <table class="map" id="map-table"></table>
+  </div>
+</div>
+
+<script>
+  // Datos de ejemplo: no son datos reales de nadie.
+  const S = {};
+
+  S.login = {
+    group: "Acceso", name: "Bienvenida", note: "Inicio de sesión con Google. Así entras a tu cuenta.",
+    tabs: 0,
+    html: `
+      <div style="margin-top:28px;text-align:center">
+        <div class="avatar" style="width:72px;height:72px;margin:0 auto;font-size:30px;background:var(--primary);color:#fff">♥</div>
+        <h2 class="title" style="margin-top:14px">CardioPulse</h2>
+        <p class="subtitle">Tu riesgo cardiovascular, explicado con claridad, para llevar a tu consulta.</p>
+      </div>
+      <div class="notice">Herramienta educativa y preventiva. No sustituye el diagnóstico de un cardiólogo.</div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="btn google">Continuar con Google</button>
+        <p class="muted" style="text-align:center">Tus datos se guardan en tu cuenta y solo tú puedes verlos.</p>
+      </div>`,
+    eps: [["GET", "/v1/me", "Crea tu cuenta la primera vez y confirma tu sesión."]],
+    sample: { id: "c3f1a2e4-…", creado_en: "2026-11-29T10:00:00" }
+  };
+
+  S.consent = {
+    group: "Acceso", name: "Consentimientos", note: "Aceptas cada uso por separado. Puedes cambiarlo cuando quieras.",
+    html: `
+      <p class="title" style="font-size:18px">Antes de empezar</p>
+      <p class="subtitle">Elige qué puede hacer CardioPulse con tus datos. Sin tu permiso, esa función no se activa.</p>
+      ${[
+        ["Guardar mi historial en mi cuenta", "Para ver tu historial desde cualquier dispositivo.", true],
+        ["Compartir un reporte con mi médico", "Solo con un enlace que tú creas y puedes revocar.", true],
+        ["Consejos personalizados con IA", "Se envían solo factores de riesgo, sin valores exactos.", false]
+      ].map(([t, d, on]) => `
+        <div class="card row"><div style="max-width:230px"><b>${t}</b><div class="muted">${d}</div></div>
+        <span class="toggle ${on ? "on" : ""}" aria-label="${t}"></span></div>`).join("")}
+      <div class="muted">Versión del texto: 1.0</div>
+      <div style="margin-top:auto"><button class="btn">Guardar mis elecciones</button></div>`,
+    eps: [["GET", "/v1/consentimientos", "Muestra qué consentimientos tienes vigentes."],
+          ["POST", "/v1/consentimientos", "Registra cada decisión. Aceptar o revocar queda en el historial."]],
+    sample: { sincronizacion: { vigente: true, version_vigente: "1.0" }, gemini: { vigente: false, version_vigente: "1.0" } }
+  };
+
+  S.perfil = {
+    group: "Acceso", name: "Crear perfil", note: "Un perfil es la persona a la que se le hace la evaluación.",
+    html: `
+      <p class="title" style="font-size:18px">Tu perfil</p>
+      <div class="field"><label>Alias <span class="muted">opcional</span></label><div class="input"><span>Mamá</span></div></div>
+      <div class="field"><label>Fecha de nacimiento <span class="tip" title="Se usa para calcular la edad del chequeo.">?</span></label><div class="input"><span>15/03/1964</span><span>📅</span></div></div>
+      <div class="field"><label>Sexo <span class="tip" title="Se usa porque el modelo fue entrenado con esta variable.">?</span></label>
+        <div class="row"><span class="pill low" style="flex:1;text-align:center">Mujer</span><span class="pill" style="flex:1;text-align:center;background:var(--primary-soft);color:var(--primary)">Hombre</span></div></div>
+      <div class="notice">Este perfil se guarda en tu cuenta. Puedes crear varios, por ejemplo para un familiar.</div>
+      <div style="margin-top:auto"><button class="btn">Crear perfil</button></div>`,
+    eps: [["POST", "/v1/perfiles", "Crea el perfil y devuelve su identificador."]],
+    sample: { id: "5b1e…", alias: "Mamá", fecha_nacimiento: "1964-03-15", sexo: 0 }
+  };
+
+  S.inicio = {
+    group: "Inicio", name: "Inicio", note: "Tu último resultado y cómo ha cambiado.",
+    html: `
+      <div class="row"><div><p class="muted" style="margin:0">Hola, Ana</p><p class="title" style="font-size:18px;margin:0">Tu resumen</p></div><div class="avatar">A</div></div>
+      <div class="card" style="text-align:center">
+        <svg width="170" height="96" viewBox="0 0 170 96" aria-hidden="true">
+          <path d="M14 86 A71 71 0 0 1 156 86" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
+          <path d="M14 86 A71 71 0 0 1 156 86" fill="none" stroke="#B91C1C" stroke-width="14" stroke-linecap="round" stroke-dasharray="223 300"/>
+        </svg>
+        <div style="font-size:30px;font-weight:700;margin-top:-30px">91 %</div>
+        <span class="pill high">Riesgo elevado</span>
+        <p class="muted">Último chequeo: 29 nov.</p>
+      </div>
+      <div class="card">
+        <div class="row"><b>Evolución</b><span class="muted">últimos 3</span></div>
+        <svg viewBox="0 0 280 90" width="100%" style="margin-top:6px" aria-hidden="true">
+          <line x1="0" y1="20" x2="280" y2="20" stroke="#E2E8F0"/><line x1="0" y1="60" x2="280" y2="60" stroke="#E2E8F0"/>
+          <polyline points="10,62 140,40 270,12" fill="none" stroke="#0F766E" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="270" cy="12" r="5" fill="#B91C1C"/>
+        </svg>
+      </div>
+      <button class="btn">+ Nueva evaluación</button>
+      <div class="notice">Este resultado es una estimación para tu consulta, no un diagnóstico.</div>`,
+    eps: [["GET", "/v1/historial", "Últimas evaluaciones para mostrar el resumen."],
+          ["GET", "/v1/graficas/riesgo", "Puntos para la línea de evolución."],
+          ["GET", "/v1/graficas/distribucion", "Cuántas evaluaciones hay por categoría."]],
+    sample: { riesgo: [{ fecha: "2026-10-20T10:30:00", probabilidad: 0.55 }, { fecha: "2026-11-29T09:30:00", probabilidad: 0.91 }] }
+  };
+
+  S.evaluar = {
+    group: "Evaluar", name: "Nueva evaluación", note: "Tres pasos cortos. Cada campo tiene una explicación.",
+    html: `
+      <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+      <div class="row"><b>Paso 2 de 3</b><span class="muted">Signos vitales</span></div>
+      <div class="field"><label>Presión en reposo <span class="tip" title="La presión normal está por debajo de 120/80 mmHg.">?</span></label><div class="input"><span>165</span><span class="muted">mmHg</span></div><p class="muted">Normal: menos de 120</p></div>
+      <div class="field"><label>Colesterol total <span class="tip" title="Lo deseable es menos de 200 mg/dL.">?</span></label><div class="input"><span>280</span><span class="muted">mg/dL</span></div><p class="muted">Deseable: menos de 200</p></div>
+      <div class="field"><label>Frecuencia cardíaca máxima <span class="tip" title="Es la frecuencia más alta que alcanzas en un esfuerzo.">?</span></label><div class="input"><span>105</span><span class="muted">lpm</span></div></div>
+      <div class="field"><label>Glucosa en ayunas mayor a 120 <span class="tip" title="Si tu última medición en ayunas fue mayor a 120 mg/dL.">?</span></label>
+        <div class="row"><span class="pill mid" style="flex:1;text-align:center">Sí</span><span class="pill" style="flex:1;text-align:center;background:var(--line)">No</span></div></div>
+      <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn ghost">Atrás</button><button class="btn">Siguiente</button>
+      </div>
+      <p class="muted" style="text-align:center">Puedes ver una estimación sin guardarla.</p>`,
+    eps: [["GET", "/v1/model", "Rangos válidos, para validar cada campo y mostrar la explicación."],
+          ["POST", "/v1/predict", "Estimación sin guardar, por si el usuario solo quiere ver el resultado."],
+          ["POST", "/v1/evaluaciones", "Calcula y guarda la evaluación en tu historial."]],
+    sample: { perfil_id: "5b1e…", consulta_id: null, age: 62, sex: 1, cp: 0, trestbps: 165, chol: 280, fbs: 1, thalach: 105, exang: 1 }
+  };
+
+  S.resultado = {
+    group: "Evaluar", name: "Resultado", note: "Qué influyó, qué puedes hacer y qué llevar a tu médico.",
+    html: `
+      <div class="card" style="text-align:center">
+        <div style="font-size:34px;font-weight:700">91 %</div>
+        <span class="pill high">Riesgo elevado</span>
+        <p class="muted">La estimación se basa en tus datos de hoy. Consulta a tu médico pronto.</p>
+      </div>
+      <div class="card">
+        <b>¿Qué influyó?</b>
+        <div class="stack" style="display:flex;flex-direction:column;gap:9px;margin-top:10px">
+          ${[["Angina de esfuerzo", 90, "high"], ["Colesterol", 70, "high"], ["Frecuencia máxima", 55, "high"], ["Presión en reposo", 35, "high"]]
+            .map(([l, w]) => `<div class="bar"><span>${l}</span><div class="track"><i style="left:0;width:${w}%;background:var(--high)"></i></div><span class="muted">↑</span></div>`).join("")}
+        </div>
+        <p class="muted" style="margin:10px 0 0">Las barras son aproximadas: muestran cuánto sube el riesgo cada factor.</p>
+      </div>
+      <div class="card">
+        <b>Consejos para ti</b>
+        <div class="list-item"><span>Reduce las grasas saturadas.</span></div>
+        <div class="list-item"><span>Controla tu presión y mídela con regularidad.</span></div>
+        <div class="list-item"><span>Consulta por la angina de esfuerzo antes de aumentar la actividad.</span></div>
+      </div>
+      <button class="btn ghost">Ver preguntas para mi médico</button>
+      <button class="btn">Exportar reporte</button>`,
+    eps: [["POST", "/v1/perfiles/{id}/recomendaciones", "Consejos personalizados. Con Gemini solo si diste tu consentimiento; si no, reglas."],
+          ["POST", "/v1/advice", "Consejos generales por reglas, sin cuenta."],
+          ["GET", "/v1/perfiles/{id}/guia", "Preguntas para la consulta."]],
+    sample: { fuente: "reglas", aviso: "Herramienta educativa... no sustituye el diagnóstico de un cardiólogo.", items: [{ area: "alimentación", texto: "Reduce las grasas saturadas..." }] }
+  };
+
+  S.historial = {
+    group: "Historial", name: "Historial", note: "Selecciona dos evaluaciones para compararlas.",
+    html: `
+      <p class="title" style="font-size:18px">Historial</p>
+      ${[["29 nov 2026", "91 %", "high", "Elevado"], ["20 oct 2026", "55 %", "mid", "Moderado"], ["02 ago 2026", "22 %", "low", "Bajo"]]
+        .map(([f, p, c, t], i) => `<div class="card row"><div><b>${f}</b><div class="muted">Modelo random_forest-v1</div></div>
+          <div style="text-align:right"><b>${p}</b><div><span class="pill ${c}">${t}</span></div></div></div>`).join("")}
+      <div class="card">
+        <b>Comparar</b>
+        <p class="muted" style="margin:6px 0 0">20 oct → 29 nov: subió 36 puntos. Cambiaron colesterol (260 → 280), frecuencia máxima (150 → 105) y glucosa en ayunas.</p>
+      </div>
+      <div style="margin-top:auto"><button class="btn ghost">Exportar mi historial</button></div>`,
+    eps: [["GET", "/v1/historial", "Evaluaciones de un perfil, en orden cronológico."],
+          ["GET", "/v1/historial/comparar", "Diferencia de riesgo y variables que cambiaron."]],
+    sample: { diferencia_puntos: 36.0, variables_que_cambiaron: [{ variable: "chol", antes: 260, despues: 280 }] }
+  };
+
+  S.graficas = {
+    group: "Historial", name: "Gráficas", note: "Cómo han cambiado tu riesgo y tus valores.",
+    html: `
+      <div class="row"><span class="pill low">7 días</span><span class="pill" style="background:var(--line)">30 días</span><span class="pill" style="background:var(--primary-soft);color:var(--primary)">Todo</span></div>
+      <div class="card">
+        <b>Riesgo en el tiempo</b>
+        <svg viewBox="0 0 280 120" width="100%" style="margin-top:6px" aria-hidden="true">
+          <line x1="0" y1="30" x2="280" y2="30" stroke="#E2E8F0"/><line x1="0" y1="80" x2="280" y2="80" stroke="#E2E8F0"/>
+          <polyline points="10,80 140,50 270,12" fill="none" stroke="#0F766E" stroke-width="3"/>
+          <circle cx="10" cy="80" r="4" fill="#0F766E"/><circle cx="140" cy="50" r="4" fill="#B45309"/><circle cx="270" cy="12" r="4" fill="#B91C1C"/>
+        </svg>
+      </div>
+      <div class="card">
+        <div class="row"><b>Colesterol</b><span class="muted">mg/dL</span></div>
+        <svg viewBox="0 0 280 80" width="100%" aria-hidden="true"><line x1="0" y1="25" x2="280" y2="25" stroke="#FCA5A5" stroke-dasharray="4 4"/><polyline points="10,50 140,40 270,30" fill="none" stroke="#0369A1" stroke-width="3"/></svg>
+        <p class="muted">Línea punteada: límite deseable (200 mg/dL).</p>
+      </div>
+      <div class="card">
+        <b>Cuántas evaluaciones hay por categoría</b>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <div class="bar"><span>Bajo</span><div class="track"><i style="left:0;width:33%;background:var(--low)"></i></div><span>1</span></div>
+          <div class="bar"><span>Moderado</span><div class="track"><i style="left:0;width:33%;background:var(--mid)"></i></div><span>1</span></div>
+          <div class="bar"><span>Elevado</span><div class="track"><i style="left:0;width:34%;background:var(--high)"></i></div><span>1</span></div>
+        </div>
+      </div>`,
+    eps: [["GET", "/v1/graficas/riesgo", "Puntos de la gráfica de riesgo."],
+          ["GET", "/v1/graficas/variables", "Serie de colesterol, presión y frecuencia en el tiempo."],
+          ["GET", "/v1/graficas/distribucion", "Conteo por categoría."]],
+    sample: { "chol": [{ fecha: "2026-10-20T10:30:00", valor: 260 }, { fecha: "2026-11-29T09:30:00", valor: 280 }] }
+  };
+
+  S.consulta = {
+    group: "Consulta", name: "Guía para la consulta", note: "Preguntas listas para llevar a tu médico.",
+    html: `
+      <p class="title" style="font-size:18px">Guía para tu consulta</p>
+      <p class="subtitle">Basada en tu evaluación del 29 de noviembre.</p>
+      <div class="card">
+        <div class="list-item"><span>¿Cómo influye mi colesterol en mi riesgo y qué análisis de control necesito?</span></div>
+        <div class="list-item"><span>¿Qué significa la angina de esfuerzo que presento y qué actividad es segura?</span></div>
+        <div class="list-item"><span>¿Mi presión en reposo requiere tratamiento o solo seguimiento?</span></div>
+        <div class="list-item"><span>¿Con qué frecuencia debo hacerme controles cardiovasculares?</span></div>
+      </div>
+      <div class="card">
+        <b>Próxima consulta</b>
+        <p class="muted" style="margin:6px 0 10px">Médico general · Control de rutina</p>
+        <button class="btn ghost">Registrar esta consulta</button>
+      </div>
+      <div class="notice">Son preguntas orientativas. No reemplazan la evaluación de tu médico.</div>`,
+    eps: [["POST", "/v1/consultas", "Registra la consulta y la asocia a tus evaluaciones."]],
+    sample: { id: "9d4c…", perfil_id: "5b1e…", fecha: "2026-12-05", profesional: "Médico general", motivo: "Control de rutina" }
+  };
+
+  S.compartir = {
+    group: "Consulta", name: "Compartir con el médico", note: "Un enlace de solo lectura que tú controlas.",
+    html: `
+      <p class="title" style="font-size:18px">Compartir con mi médico</p>
+      <div class="card">
+        <div class="row"><div><b>Enlace activo</b><div class="muted">Vence en 7 días</div></div><span class="pill low">Activo</span></div>
+        <div class="muted" style="margin-top:8px">Visto 2 veces · último acceso 29 nov, 18:40</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <button class="btn ghost">Ver accesos</button><button class="btn" style="background:var(--high)">Revocar</button>
+        </div>
+      </div>
+      <div class="notice">El médico ve tu última evaluación, tu historial, tus consultas y las preguntas. No necesita cuenta.</div>
+      <button class="btn">Crear nuevo enlace (7 días)</button>
+      <p class="muted" style="text-align:center">Cada apertura queda registrada.</p>`,
+    eps: [["POST", "/v1/reportes", "Crea el enlace. El token se muestra una sola vez."],
+          ["GET", "/v1/reportes", "Lista tus enlaces activos."],
+          ["GET", "/v1/reportes/{id}/accesos", "Cuándo se abrió el enlace."],
+          ["DELETE", "/v1/reportes/{id}", "Revoca el enlace al instante."]],
+    sample: { id: "e7a2…", token: "vC9x…  (solo se muestra una vez)", expira_en: "2026-12-06T10:00:00" }
+  };
+
+  S.medico = {
+    group: "Consulta", name: "Vista del médico", note: "Lo que ve el médico al abrir el enlace. No requiere cuenta.",
+    html: `
+      <div class="card row"><div><b>Reporte de CardioPulse</b><div class="muted">Generado el 29 nov 2026</div></div><span class="pill low">Vigente</span></div>
+      <div class="card">
+        <b>Última evaluación</b>
+        <div class="row" style="margin-top:8px"><span>Riesgo</span><span class="pill high">91 % · Elevado</span></div>
+        <div class="muted" style="margin-top:6px">Factores que aumentan el riesgo: angina de esfuerzo, colesterol, frecuencia máxima.</div>
+      </div>
+      <div class="card">
+        <b>Historial</b>
+        <div class="list-item"><span>29 nov</span><span class="pill high">91 %</span></div>
+        <div class="list-item"><span>20 oct</span><span class="pill mid">55 %</span></div>
+      </div>
+      <div class="card"><b>Preguntas para la consulta</b><p class="muted">1. ¿Cómo influye mi colesterol…?</p></div>
+      <div class="notice">Herramienta educativa. No es un diagnóstico.</div>`,
+    eps: [["GET", "/v1/reportes/publico/{token}", "Muestra el reporte. Responde 404 si el enlace venció o fue revocado."]],
+    sample: { aviso: "Reporte educativo…", ultima_evaluacion: { categoria: "elevado", probabilidad: 0.91 }, preguntas_para_el_medico: ["…"] }
+  };
+
+  S.cuenta = {
+    group: "Cuenta", name: "Cuenta y privacidad", note: "Tus datos, tus decisiones.",
+    html: `
+      <div class="row"><div class="avatar">A</div><div style="flex:1;margin-left:10px"><b>Ana Lazarte</b><div class="muted">Cuenta de Google</div></div></div>
+      <div class="card">
+        <b>Mis consentimientos</b>
+        <div class="list-item"><span>Historial en mi cuenta</span><span class="pill low">Vigente</span></div>
+        <div class="list-item"><span>Compartir con médico</span><span class="pill low">Vigente</span></div>
+        <div class="list-item"><span>Consejos con IA</span><span class="pill" style="background:var(--line)">No</span></div>
+      </div>
+      <button class="btn ghost">Descargar mis datos (JSON)</button>
+      <button class="btn" style="background:var(--high)">Borrar mi cuenta y mis datos</button>
+      <p class="muted" style="text-align:center">Borrar es inmediato. No se puede deshacer.</p>`,
+    eps: [["GET", "/v1/export", "Todos tus datos en un JSON, sin tokens de reportes."],
+          ["DELETE", "/v1/me", "Borra tu cuenta, perfiles, evaluaciones, consentimientos y reportes."]],
+    sample: { exportado_en: "2026-11-29T18:00:00", perfiles: ["…"], evaluaciones: ["…"] }
+  };
+
+  S.sistema = {
+    group: "Sistema", name: "Estado del servicio", note: "Pantalla de diagnóstico. Solo para soporte.",
+    html: `
+      <p class="title" style="font-size:18px">Estado</p>
+      <div class="card row"><span>Servicio</span><span class="pill low">Activo</span></div>
+      <div class="card row"><span>Modelo</span><span class="muted">random_forest-v1</span></div>
+      <div class="card row"><span>Sincronización</span><span class="muted">Solo en línea</span></div>
+      <div class="notice">Si algo no carga, revisa tu conexión y vuelve a intentar.</div>`,
+    eps: [["GET", "/health", "Confirma que el servicio responde."],
+          ["GET", "/v1/model", "Versión del modelo y sus límites."]],
+    sample: { status: "ok" }
+  };
+
+  const ORDER = ["login", "consent", "perfil", "inicio", "evaluar", "resultado", "historial", "graficas", "consulta", "compartir", "medico", "cuenta", "sistema"];
+  const GROUPS = ["Acceso", "Inicio", "Evaluar", "Historial", "Consulta", "Cuenta", "Sistema"];
+  const ICON = { Acceso: "🔐", Inicio: "🏠", Evaluar: "🩺", Historial: "📈", Consulta: "👩‍⚕️", Cuenta: "⚙️", Sistema: "🛠" };
+  let current = "login";
+
+  function renderMenu() {
+    const menu = document.getElementById("menu");
+    menu.innerHTML = "";
+    GROUPS.forEach((g) => {
+      const h = document.createElement("h4"); h.textContent = g; menu.appendChild(h);
+      ORDER.filter((k) => S[k] && S[k].group === g).forEach((k) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = S[k].name; b.dataset.key = k;
+        b.setAttribute("aria-current", k === current ? "true" : "false");
+        b.addEventListener("click", () => show(k));
+        menu.appendChild(b);
+      });
+    });
+    const m = document.createElement("h4"); m.textContent = "Referencia"; menu.appendChild(m);
+    const mb = document.createElement("button");
+    mb.type = "button"; mb.textContent = "Mapa de endpoints"; mb.dataset.key = "mapa";
+    mb.setAttribute("aria-current", current === "mapa" ? "true" : "false");
+    mb.addEventListener("click", () => show("mapa"));
+    menu.appendChild(mb);
+  }
+
+  function renderTabbar(group) {
+    const items = { Acceso: ["Inicio"], Inicio: ["Inicio", "Evaluar", "Historial", "Cuenta"], Evaluar: ["Inicio", "Evaluar", "Historial", "Cuenta"], Historial: ["Inicio", "Evaluar", "Historial", "Cuenta"], Consulta: ["Inicio", "Evaluar", "Historial", "Cuenta"], Cuenta: ["Inicio", "Evaluar", "Historial", "Cuenta"], Sistema: ["Estado"] }[group] || [];
+    const tabbar = document.getElementById("tabbar");
+    tabbar.innerHTML = items.slice(0, 4).map((t) => `<div>${t === "Evaluar" ? "＋" : "•"}<br>${t}</div>`).join("");
+    if (items.length === 0) tabbar.innerHTML = "";
+  }
+
+  function renderEndpoints(eps) {
+    const box = document.getElementById("endpoints");
+    box.innerHTML = eps.map(([m, p, d]) => `
+      <div class="ep">
+        <div><span class="method m-${m.toLowerCase()}">${m}</span><code>${p}</code></div>
+        <p>${d}</p>
+      </div>`).join("");
+  }
+
+  function show(key) {
+    current = key;
+    renderMenu();
+    if (key === "mapa") {
+      document.querySelector(".shell").hidden = true;
+      document.getElementById("map-view").hidden = false;
+      renderMap();
+      return;
+    }
+    document.querySelector(".shell").hidden = false;
+    document.getElementById("map-view").hidden = true;
+    const s = S[key];
+    document.getElementById("screen-title").textContent = s.name;
+    document.getElementById("screen-note").textContent = s.note;
+    document.getElementById("content").innerHTML = s.html;
+    renderTabbar(s.group);
+    renderEndpoints(s.eps || []);
+    const pre = document.getElementById("resp");
+    pre.textContent = JSON.stringify(s.sample || {}, null, 2);
+    pre.hidden = true;
+    document.getElementById("toggle-resp").setAttribute("aria-expanded", "false");
+    document.getElementById("toggle-resp").textContent = "Ver respuesta de ejemplo";
+  }
+
+  function renderMap() {
+    const rows = [
+      ["GET", "/health", "Sistema", "Estado del servicio"],
+      ["GET", "/v1/model", "Evaluar · Sistema", "Rangos y límites del formulario"],
+      ["POST", "/v1/predict", "Evaluar", "Estimación sin guardar"],
+      ["POST", "/v1/advice", "Resultado", "Consejos generales por reglas"],
+      ["GET", "/v1/me", "Bienvenida", "Cuenta y primer inicio de sesión"],
+      ["DELETE", "/v1/me", "Cuenta", "Borrar cuenta y todos los datos"],
+      ["GET", "/v1/consentimientos", "Consentimientos · Cuenta", "Estado de cada consentimiento"],
+      ["POST", "/v1/consentimientos", "Consentimientos", "Aceptar o revocar"],
+      ["POST", "/v1/sync/push", "Sin pantalla (solo API)", "Envío en lote; la app no lo usa"],
+      ["GET", "/v1/sync/pull", "Sin pantalla (solo API)", "Recepción en lote; la app no lo usa"],
+      ["POST", "/v1/perfiles", "Crear perfil", "Crea un perfil"],
+      ["POST", "/v1/consultas", "Guía para la consulta", "Registra una consulta"],
+      ["POST", "/v1/evaluaciones", "Nueva evaluación", "Calcula y guarda la evaluación"],
+      ["GET", "/v1/historial", "Historial · Inicio", "Evaluaciones en orden"],
+      ["GET", "/v1/historial/comparar", "Historial", "Comparar dos evaluaciones"],
+      ["GET", "/v1/graficas/riesgo", "Inicio · Gráficas", "Evolución del riesgo"],
+      ["GET", "/v1/graficas/variables", "Gráficas", "Colesterol, presión, frecuencia"],
+      ["GET", "/v1/graficas/distribucion", "Inicio · Gráficas", "Conteo por categoría"],
+      ["GET", "/v1/perfiles/{id}/guia", "Resultado · Guía", "Preguntas para la consulta"],
+      ["POST", "/v1/perfiles/{id}/recomendaciones", "Resultado", "Consejos con Gemini (con consentimiento)"],
+      ["POST", "/v1/reportes", "Compartir", "Crear enlace para el médico"],
+      ["GET", "/v1/reportes", "Compartir", "Listar enlaces activos"],
+      ["GET", "/v1/reportes/{id}/accesos", "Compartir", "Cuándo se abrió el enlace"],
+      ["DELETE", "/v1/reportes/{id}", "Compartir", "Revocar el enlace"],
+      ["GET", "/v1/reportes/publico/{token}", "Vista del médico", "Reporte sin cuenta"],
+      ["GET", "/v1/export", "Cuenta", "Descargar todos los datos"]
+    ];
+    document.getElementById("map-table").innerHTML =
+      `<tr><th>Método</th><th>Ruta</th><th>Pantalla</th><th>Para qué</th></tr>` +
+      rows.map(([m, p, s, d]) => `<tr><td><span class="method m-${m.toLowerCase()}">${m}</span></td><td><code>${p}</code></td><td>${s}</td><td>${d}</td></tr>`).join("");
+  }
+
+  document.getElementById("toggle-resp").addEventListener("click", (e) => {
+    const pre = document.getElementById("resp");
+    pre.hidden = !pre.hidden;
+    e.currentTarget.textContent = pre.hidden ? "Ver respuesta de ejemplo" : "Ocultar respuesta";
+    e.currentTarget.setAttribute("aria-expanded", String(!pre.hidden));
+  });
+
+  show("login");
+</script>
