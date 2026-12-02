@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../application/controllers/resultado_controller.dart';
 import 'widgets/chip_categoria.dart';
 import 'widgets/grafica_rueda.dart';
+import 'widgets/skeleton.dart';
 
 class ResultadoPage extends GetView<ResultadoController> {
   const ResultadoPage({super.key});
@@ -32,7 +33,7 @@ class ResultadoPage extends GetView<ResultadoController> {
               const SizedBox(height: 8),
               const Text('Consejos', style: TextStyle(fontSize: 18)),
               Obx(() => controller.cargando.value
-                  ? const LinearProgressIndicator()
+                  ? const SkeletonLista(items: 3)
                   : Column(children: [
                       for (final c in controller.consejos)
                         ListTile(

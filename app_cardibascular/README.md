@@ -1,4 +1,5 @@
 # app_cardibascular
+
 # 🫀 Sistema de Gestión Cardiovascular (CardioPulse)
 
 Aplicación móvil desarrollada con Flutter y Dart, utilizando GetX para la gestión del estado y la organización de la lógica de la aplicación. Se conecta a la API de CardioPulse (FastAPI), que calcula el riesgo con un modelo de Machine Learning.
@@ -40,23 +41,23 @@ app_cardibascular/
 └── lib/
     ├── main.dart
     ├── models/
-    │   └── registro_model.dart          # RegistroModel, FactorModel, ConsejoModel
+    │   └── registro_model.dart
     ├── data/
     │   ├── services/
-    │   │   ├── auth_service.dart        # Google Sign-In + idToken
-    │   │   └── api_service.dart         # Dio + token + reintento en 401
+    │   │   ├── auth_service.dart
+    │   │   └── api_service.dart
     │   └── repositories/
-    │       └── registro_repository.dart # llamadas a la API
+    │       └── registro_repository.dart
     ├── application/
     │   ├── bindings/
     │   │   └── initial_binding.dart
     │   ├── controllers/
     │   │   ├── login_controller.dart
-    │   │   ├── sesion_controller.dart       # perfil activo + consentimiento
+    │   │   ├── sesion_controller.dart
     │   │   ├── perfil_controller.dart
     │   │   ├── home_controller.dart
-    │   │   ├── evaluacion_controller.dart   # formulario de las 8 variables
-    │   │   ├── resultado_controller.dart    # factores y consejos
+    │   │   ├── evaluacion_controller.dart
+    │   │   ├── resultado_controller.dart
     │   │   └── graficas_controller.dart
     │   └── routes/
     │       ├── app_routes.dart
@@ -164,11 +165,95 @@ flutter devices
 flutter run -d ID_DEL_DISPOSITIVO
 ```
 
-Para generar un APK:
+Para generar un APK de producción (Release):
 
 ```bash
 flutter build apk --release
 ```
+
+El APK generado se encuentra en:
+
+```text
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+### 📦 Estado de compilación Android
+
+Se realizó una compilación de prueba utilizando Flutter y Gradle.
+
+**Resultado: compilación exitosa.**
+
+| Característica | Resultado |
+|---|---|
+| Comando | `flutter build apk --release` |
+| Estado | Correcto |
+| Tamaño del APK | 52.7 MB |
+| Tiempo de compilación | 337 segundos (5 min 37 s) |
+| Formato | APK |
+| Ubicación | `build/app/outputs/flutter-apk/app-release.apk` |
+
+### 🔍 Advertencias identificadas durante la compilación
+
+Durante la instalación de dependencias y la generación del APK se identificaron algunos avisos que no impidieron completar la compilación.
+
+**1. Dependencias con versiones más recientes**
+
+Al ejecutar `flutter pub get` se obtuvo:
+
+```text
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+```
+
+Esto indica que existen versiones más recientes de 17 paquetes, pero las restricciones actuales de `pubspec.yaml` no permiten actualizarlos directamente.
+
+Para consultar las versiones disponibles:
+
+```bash
+flutter pub outdated
+```
+
+No es necesario actualizar todas las dependencias inmediatamente. Se recomienda revisar la compatibilidad antes de modificar las versiones.
+
+**2. Optimización de iconos (Tree-shaking)**
+
+Durante la compilación apareció:
+
+```text
+Font asset "MaterialIcons-Regular.otf" was tree-shaken,
+reducing it from 1645184 to 5316 bytes (99.7% reduction).
+```
+
+Este mensaje indica que Flutter eliminó los iconos no utilizados para reducir el tamaño de los recursos incluidos en la aplicación.
+
+Es una optimización normal y no representa un error.
+
+**3. Advertencias de compatibilidad con Java 8**
+
+Gradle mostró los siguientes mensajes:
+
+```text
+warning: [options] source value 8 is obsolete
+warning: [options] target value 8 is obsolete
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+```
+
+Esto indica que alguno de los módulos utilizados durante la compilación todavía configura Java 8 como versión de origen y destino.
+
+La compilación terminó correctamente, pero se recomienda revisar la configuración de Java y Gradle, además de comprobar la compatibilidad de los plugins de Android.
+
+Para diagnosticar la configuración del entorno:
+
+```bash
+flutter doctor -v
+```
+
+Para revisar las versiones de Gradle y Java, consultar:
+
+- `android/app/build.gradle` o `android/app/build.gradle.kts`.
+- `android/gradle/wrapper/gradle-wrapper.properties`.
+
+**Nota:** las advertencias identificadas no impidieron generar el APK Release.
 
 > No ejecutes la app en el navegador: el inicio de sesión con Google está configurado para Android.
 
@@ -235,4 +320,12 @@ La app nació como un esqueleto de "Registros" (gastos con sincronización a Goo
 - Consejos personalizados con Gemini (`/v1/perfiles/{id}/recomendaciones`).
 - Inicio de sesión automático al abrir la app.
 - Igualar la versión de scikit-learn de la API con la del entrenamiento (1.8.0) para quitar los avisos al arrancar.
+- Revisar las dependencias disponibles mediante `flutter pub outdated` y actualizar únicamente las versiones compatibles.
+- Revisar la configuración de Java y Gradle para resolver las advertencias relacionadas con Java 8.
 - Usar HTTPS y quitar `usesCleartextTraffic` en producción.
+
+---
+
+**Última actualización:** diciembre de 2026.
+
+**Estado actual:** aplicación Flutter compilada correctamente en modo Release y APK generado para Android.

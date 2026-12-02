@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../application/controllers/home_controller.dart';
+import '../application/controllers/sesion_controller.dart';
 import '../application/routes/app_routes.dart';
 import 'widgets/chip_categoria.dart';
+import 'widgets/skeleton.dart';
 import 'widgets/tarjeta_dato.dart';
 
 class HomePage extends GetView<HomeController> {
   const HomePage({super.key});
 
+  SesionController get sesion => Get.find<SesionController>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CardioPulse'),
+        title: Obx(() => Text(
+            sesion.alias.value.isEmpty ? 'CardioPulse' : 'Hola, ${sesion.alias.value}')),
         backgroundColor: const Color(0xFF2FB0C6),
         foregroundColor: Colors.white,
         actions: [
@@ -23,6 +28,7 @@ class HomePage extends GetView<HomeController> {
         onRefresh: controller.cargar,
         child: Obx(() {
           final r = controller.reciente;
+          final cargandoInicial = controller.cargando.value && controller.registros.isEmpty;
           return ListView(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               TarjetaDato(
@@ -40,11 +46,12 @@ class HomePage extends GetView<HomeController> {
                   valor: r == null || r.categoria.isEmpty ? '—' : r.categoria,
                   etiqueta: 'Categoría'),
             ]),
-            if (controller.cargando.value) const LinearProgressIndicator(),
+            if (cargandoInicial) const SkeletonLista(items: 6),
             if (controller.registros.isEmpty && !controller.cargando.value)
               const Padding(
                   padding: EdgeInsets.all(32),
-                  child: Center(child: Text('Aún no tienes chequeos. Toca + para hacer el primero.'))),
+                  child: Center(
+                      child: Text('Aún no tienes chequeos. Toca + para hacer el primero.'))),
             for (final e in controller.registros)
               ListTile(
                 leading: CircleAvatar(

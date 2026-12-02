@@ -18,6 +18,8 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primaryColor: const Color(0xFF0A8FBF)),
+      defaultTransition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 350),
       initialBinding: InitialBinding(),
       initialRoute: Routes.login,
       getPages: AppPages.pages,

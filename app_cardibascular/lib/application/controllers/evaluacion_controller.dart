@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../routes/app_routes.dart';
 import 'home_controller.dart';
+import 'sesion_controller.dart';
 
-/// Formulario de las 8 variables del chequeo (rangos del contrato de la API).
+/// Chequeo: la edad y el sexo se toman del perfil; aquí van las otras 6 variables.
 class EvaluacionController extends GetxController {
-  final edad = TextEditingController();
+  final sesion = Get.find<SesionController>();
+
   final presion = TextEditingController();
   final colesterol = TextEditingController();
   final frecuencia = TextEditingController();
-  final sexo = 1.obs; // 1 hombre, 0 mujer
   final cp = 0.obs; // 0..3
   final glucosaAlta = false.obs; // fbs
   final anginaEjercicio = false.obs; // exang
@@ -25,8 +26,12 @@ class EvaluacionController extends GetxController {
   }
 
   Future<void> enviar() async {
-    final age = _entero(edad, 'la edad', 18, 100);
-    if (age == null) return;
+    final edad = sesion.edad;
+    final sexo = sesion.sexo.value;
+    if (edad == null || sexo == null) {
+      Get.snackbar('Perfil incompleto', 'Vuelve a iniciar sesión para cargar tu perfil');
+      return;
+    }
     final trestbps = _entero(presion, 'la presión', 80, 250);
     if (trestbps == null) return;
     final chol = _entero(colesterol, 'el colesterol', 100, 600);
@@ -36,8 +41,8 @@ class EvaluacionController extends GetxController {
 
     enviando.value = true;
     final r = await Get.find<HomeController>().evaluar({
-      'age': age,
-      'sex': sexo.value,
+      'age': edad,
+      'sex': sexo,
       'cp': cp.value,
       'trestbps': trestbps,
       'chol': chol,
@@ -51,7 +56,6 @@ class EvaluacionController extends GetxController {
 
   @override
   void onClose() {
-    edad.dispose();
     presion.dispose();
     colesterol.dispose();
     frecuencia.dispose();

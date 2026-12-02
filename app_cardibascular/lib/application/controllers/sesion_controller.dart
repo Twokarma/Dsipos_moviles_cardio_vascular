@@ -4,31 +4,63 @@ import 'package:get/get.dart';
 import '../../data/repositories/registro_repository.dart';
 import '../../data/services/api_service.dart';
 
-/// Guarda el perfil activo (solo el id, en memoria) y maneja el 403 de consentimiento.
+/// Perfil activo (solo en memoria) y manejo del 403 de consentimiento.
 class SesionController extends GetxController {
   final _repo = Get.find<RegistroRepository>();
-  final perfilId = RxnString();
 
-  /// Busca perfiles de la cuenta. true = ya existe uno.
-  Future<bool> iniciar() async {
+  final perfilId = RxnString();
+  final alias = ''.obs;
+  final nacimiento = Rxn<DateTime>();
+  final sexo = RxnInt(); // 1 hombre, 0 mujer
+
+  /// Edad calculada desde la fecha de nacimiento.
+  int? get edad {
+    final n = nacimiento.value;
+    if (n == null) return null;
+    final h = DateTime.now();
+    var e = h.year - n.year;
+    if (h.month < n.month || (h.month == n.month && h.day < n.day)) e--;
+    return e;
+  }
+
+  String get sexoTexto => sexo.value == 1 ? 'Hombre' : (sexo.value == 0 ? 'Mujer' : '');
+
+  void limpiar() {
+    perfilId.value = null;
+    alias.value = '';
+    nacimiento.value = null;
+    sexo.value = null;
+  }
+
+  /// true = ya hay perfil, false = hay que crearlo, null = error (sin conexión, etc.).
+  Future<bool?> iniciar() async {
     final r = await conConsentimiento(() => _repo.pull());
-    final lista = ((r?['perfiles'] as List?) ?? [])
+    if (r == null) return null;
+    final lista = ((r['perfiles'] as List?) ?? [])
         .where((p) => p is Map && p['eliminado'] != true)
         .toList();
     if (lista.isEmpty) return false;
-    perfilId.value = '${lista.first['id']}';
+    final p = Map<String, dynamic>.from(lista.first as Map);
+    perfilId.value = '${p['id']}';
+    alias.value = '${p['alias'] ?? ''}';
+    nacimiento.value = DateTime.tryParse('${p['fecha_nacimiento']}');
+    final s = p['sexo'];
+    sexo.value = s is num ? s.toInt() : null;
     return true;
   }
 
-  Future<bool> crearPerfil(String? alias, DateTime nacimiento, int sexo) async {
+  Future<bool> crearPerfil(String nombre, DateTime nac, int sexoValor) async {
     String dos(int n) => n.toString().padLeft(2, '0');
     final r = await conConsentimiento(() => _repo.crearPerfil(
-          alias: (alias == null || alias.isEmpty) ? null : alias,
-          fechaNacimiento: '${nacimiento.year}-${dos(nacimiento.month)}-${dos(nacimiento.day)}',
-          sexo: sexo,
+          alias: nombre,
+          fechaNacimiento: '${nac.year}-${dos(nac.month)}-${dos(nac.day)}',
+          sexo: sexoValor,
         ));
     if (r?['id'] == null) return false;
     perfilId.value = '${r!['id']}';
+    alias.value = nombre;
+    nacimiento.value = nac;
+    sexo.value = sexoValor;
     return true;
   }
 

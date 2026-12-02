@@ -34,7 +34,6 @@ class HomeController extends GetxController {
     final r = await _sesion.conConsentimiento(() => _repo.evaluar(datos, id));
     if (r != null) {
       await cargar();
-      // Si la respuesta no trae resultado completo, usa el más reciente del historial.
       ultimo.value = (r.categoria.isNotEmpty || reciente == null) ? r : reciente;
     }
     cargando.value = false;
@@ -43,7 +42,7 @@ class HomeController extends GetxController {
 
   Future<void> cerrarSesion() async {
     await Get.find<AuthService>().logout();
-    _sesion.perfilId.value = null;
+    _sesion.limpiar();
     registros.clear();
     ultimo.value = null;
     Get.offAllNamed(Routes.login);
