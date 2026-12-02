@@ -1,5 +1,8 @@
 abstract class Routes {
   static const login = '/login';
+  static const perfil = '/perfil';
   static const home = '/home';
+  static const evaluacion = '/evaluacion';
+  static const resultado = '/resultado';
   static const graficas = '/graficas';
 }

@@ -1,54 +1,51 @@
 import 'package:get/get.dart';
 import '../../data/repositories/registro_repository.dart';
+import '../../data/services/auth_service.dart';
 import '../../models/registro_model.dart';
+import '../routes/app_routes.dart';
+import 'sesion_controller.dart';
 
 class HomeController extends GetxController {
   final _repo = Get.find<RegistroRepository>();
+  final _sesion = Get.find<SesionController>();
 
-  final registros = <RegistroModel>[].obs;
-  final sincronizado = false.obs;
+  final registros = <RegistroModel>[].obs; // más reciente primero
+  final ultimo = Rxn<RegistroModel>(); // el que muestra la pantalla de resultado
+  final cargando = false.obs;
 
-  double get total => registros.fold(0, (s, r) => s + r.monto);
-  int get porcentaje => registros.isEmpty
-      ? 0
-      : (registros.where((r) => r.cumplido).length * 100 / registros.length).round();
+  RegistroModel? get reciente => registros.isEmpty ? null : registros.first;
 
-  @override
-  void onInit() {
-    super.onInit();
-    registros.assignAll(_repo.leerLocal());
-    cargarDeDrive();
+  Future<void> cargar() async {
+    final id = _sesion.perfilId.value;
+    if (id == null) return;
+    cargando.value = true;
+    final r = await _sesion.conConsentimiento(() => _repo.historial(id));
+    if (r != null) {
+      r.sort((a, b) => b.fecha.compareTo(a.fecha));
+      registros.assignAll(r);
+    }
+    cargando.value = false;
   }
 
-  Future<void> cargarDeDrive() async {
-    try {
-      final remotos = await _repo.traerDeDrive();
-      if (remotos != null && remotos.isNotEmpty) {
-        registros.assignAll(remotos);
-        await _repo.guardarLocal(registros);
-        sincronizado.value = true;
-      }
-    } catch (_) {}
+  Future<RegistroModel?> evaluar(Map<String, dynamic> datos) async {
+    final id = _sesion.perfilId.value;
+    if (id == null) return null;
+    cargando.value = true;
+    final r = await _sesion.conConsentimiento(() => _repo.evaluar(datos, id));
+    if (r != null) {
+      await cargar();
+      // Si la respuesta no trae resultado completo, usa el más reciente del historial.
+      ultimo.value = (r.categoria.isNotEmpty || reciente == null) ? r : reciente;
+    }
+    cargando.value = false;
+    return r;
   }
 
-  Future<void> agregar(String nombre, double monto, {bool cumplido = true}) async {
-    registros.add(RegistroModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      nombre: nombre,
-      monto: monto,
-      fecha: DateTime.now(),
-      cumplido: cumplido,
-    ));
-    await _guardar();
-  }
-
-  Future<void> eliminar(String id) async {
-    registros.removeWhere((r) => r.id == id);
-    await _guardar();
-  }
-
-  Future<void> _guardar() async {
-    await _repo.guardarLocal(registros);
-    sincronizado.value = await _repo.sincronizar(registros);
+  Future<void> cerrarSesion() async {
+    await Get.find<AuthService>().logout();
+    _sesion.perfilId.value = null;
+    registros.clear();
+    ultimo.value = null;
+    Get.offAllNamed(Routes.login);
   }
 }

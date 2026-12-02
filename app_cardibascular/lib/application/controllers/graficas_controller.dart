@@ -1,34 +1,41 @@
 import 'package:get/get.dart';
-import 'home_controller.dart';
+import '../../data/repositories/registro_repository.dart';
+import 'sesion_controller.dart';
 
 class GraficasController extends GetxController {
-  final _home = Get.find<HomeController>();
+  final _repo = Get.find<RegistroRepository>();
+  final _sesion = Get.find<SesionController>();
 
   /// 0 = Semana, 1 = Mes, 2 = Año
   final periodo = 0.obs;
   static const _dias = [7, 30, 365];
 
-  int get cumplidos => _home.registros.where((r) => r.cumplido).length;
-  int get incumplidos => _home.registros.length - cumplidos;
-  double get porcentaje =>
-      _home.registros.isEmpty ? 0 : cumplidos / _home.registros.length;
+  final serie = <double>[].obs; // probabilidades 0..1, de más antigua a más reciente
+  final distribucion = <String, int>{}.obs;
+  final cargando = false.obs;
 
-  /// 6 puntos: % de cumplimiento por bucket (de más antiguo a más reciente).
-  List<double> get serie {
-    final ahora = DateTime.now();
-    final d = _dias[periodo.value];
-    return List.generate(6, (i) {
-      final fin = ahora.subtract(Duration(days: d * (5 - i)));
-      final ini = fin.subtract(Duration(days: d));
-      final lista = _home.registros
-          .where((r) => r.fecha.isAfter(ini) && !r.fecha.isAfter(fin))
-          .toList();
-      if (lista.isEmpty) return 0.0;
-      return lista.where((r) => r.cumplido).length / lista.length;
-    });
+  double get ultimo => serie.isEmpty ? 0 : serie.last;
+
+  @override
+  void onInit() {
+    super.onInit();
+    cargar();
   }
 
-  String get etiqueta => ['Sem', 'Mes', 'Año'][periodo.value];
+  Future<void> cargar() async {
+    final id = _sesion.perfilId.value;
+    if (id == null) return;
+    cargando.value = true;
+    final desde = DateTime.now().subtract(Duration(days: _dias[periodo.value]));
+    final r = await _sesion.conConsentimiento(() => _repo.riesgo(id, desde: desde));
+    if (r != null) serie.assignAll(r.length > 8 ? r.sublist(r.length - 8) : r);
+    final d = await _sesion.conConsentimiento(() => _repo.distribucion(id, desde: desde));
+    if (d != null) distribucion.assignAll(d);
+    cargando.value = false;
+  }
 
-  void cambiarPeriodo(int i) => periodo.value = i;
+  void cambiarPeriodo(int i) {
+    periodo.value = i;
+    cargar();
+  }
 }

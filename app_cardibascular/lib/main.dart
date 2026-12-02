@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'application/bindings/initial_binding.dart';
 import 'application/routes/app_pages.dart';
 import 'application/routes/app_routes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await GetStorage.init();
+  await dotenv.load(fileName: '.env');
   runApp(const MyApp());
 }
 
