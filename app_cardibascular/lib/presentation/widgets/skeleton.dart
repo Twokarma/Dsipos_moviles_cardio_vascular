@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 /// Efecto "shimmer": un brillo que recorre a sus hijos (cajas blancas).
+/// Los colores dependen del tema (oscuro/claro) o se pasan a mano.
 class Shimmer extends StatefulWidget {
   final Widget child;
-  const Shimmer({super.key, required this.child});
+  final Color? base;
+  final Color? brillo;
+  const Shimmer({super.key, required this.child, this.base, this.brillo});
 
   @override
   State<Shimmer> createState() => _ShimmerState();
@@ -22,6 +26,9 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final base = widget.base ?? (oscuro ? AppColors.carbonClaro : AppColors.salviaClaro);
+    final brillo = widget.brillo ?? (oscuro ? const Color(0xFF4A4A43) : AppColors.cremaClaro);
     return AnimatedBuilder(
       animation: _c,
       child: widget.child,
@@ -30,7 +37,7 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
         shaderCallback: (bounds) => LinearGradient(
           begin: Alignment(-1.5 + 3 * _c.value, -0.3),
           end: Alignment(-0.5 + 3 * _c.value, 0.3),
-          colors: const [Color(0xFFE3E7EC), Color(0xFFF6F8FA), Color(0xFFE3E7EC)],
+          colors: [base, brillo, base],
           stops: const [0.1, 0.5, 0.9],
         ).createShader(bounds),
         child: child,
@@ -39,7 +46,11 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Caja gris de relleno. Debe ir dentro de un [Shimmer].
+/// Colores del shimmer cuando va sobre el panel color salvia.
+const _baseSalvia = Color(0xFFB4B79C);
+const _brilloSalvia = Color(0xFFD9DBC1);
+
+/// Caja de relleno. Debe ir dentro de un [Shimmer].
 class SkeletonBox extends StatelessWidget {
   final double? width;
   final double height;
@@ -78,12 +89,15 @@ class SkeletonFila extends StatelessWidget {
 
 class SkeletonLista extends StatelessWidget {
   final int items;
-  const SkeletonLista({super.key, this.items = 5});
+  final bool sobreSalvia;
+  const SkeletonLista({super.key, this.items = 5, this.sobreSalvia = false});
 
   @override
   Widget build(BuildContext context) => Shimmer(
+        base: sobreSalvia ? _baseSalvia : null,
+        brillo: sobreSalvia ? _brilloSalvia : null,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Column(children: [for (var i = 0; i < items; i++) const SkeletonFila()]),
         ),
       );
@@ -91,45 +105,162 @@ class SkeletonLista extends StatelessWidget {
 
 class SkeletonTarjeta extends StatelessWidget {
   final double height;
-  const SkeletonTarjeta({super.key, this.height = 200});
+  final bool sobreSalvia;
+  const SkeletonTarjeta({super.key, this.height = 200, this.sobreSalvia = false});
 
   @override
   Widget build(BuildContext context) => Shimmer(
+        base: sobreSalvia ? _baseSalvia : null,
+        brillo: sobreSalvia ? _brilloSalvia : null,
         child: Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: SkeletonBox(height: height, radius: 16),
+          child: SkeletonBox(height: height, radius: 22),
         ),
       );
 }
 
+/// Forma del esqueleto según la pantalla que se está abriendo.
+enum SkeletonTipo { lista, formulario, graficas, resultado }
+
 /// Pantalla completa de carga (transición entre pantallas).
+/// Inicio y gráficas son oscuras; chequeo y resultado, claras.
 class PantallaSkeleton extends StatelessWidget {
-  const PantallaSkeleton({super.key});
+  final SkeletonTipo tipo;
+  const PantallaSkeleton({super.key, this.tipo = SkeletonTipo.lista});
+
+  bool get _oscuro => tipo == SkeletonTipo.lista || tipo == SkeletonTipo.graficas;
+
+  static const _encabezado = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    SkeletonBox(width: 200, height: 34, radius: 10),
+    SizedBox(height: 10),
+    SkeletonBox(width: 260, height: 14),
+    SizedBox(height: 22),
+  ]);
+
+  Widget _cuerpo() {
+    switch (tipo) {
+      case SkeletonTipo.formulario:
+        return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _encabezado,
+          SkeletonBox(height: 60, radius: 16),
+          _Gap(),
+          SkeletonBox(height: 120, radius: 22),
+          _Gap(),
+          SkeletonBox(height: 120, radius: 22),
+          _Gap(),
+          SkeletonBox(height: 120, radius: 22),
+          _Gap(),
+          SkeletonBox(height: 52, radius: 16),
+        ]);
+      case SkeletonTipo.graficas:
+        return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _encabezado,
+          SkeletonBox(height: 44, radius: 22),
+          _Gap(),
+          SkeletonBox(height: 250, radius: 22),
+          _Gap(),
+          SkeletonBox(height: 270, radius: 22),
+        ]);
+      case SkeletonTipo.resultado:
+        return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _encabezado,
+          Center(child: SkeletonBox(width: 180, height: 180, radius: 90)),
+          _Gap(),
+          Center(child: SkeletonBox(width: 110, height: 32, radius: 16)),
+          SizedBox(height: 22),
+          SkeletonFila(),
+          SkeletonFila(),
+          SkeletonFila(),
+        ]);
+      case SkeletonTipo.lista:
+        return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _encabezado,
+          Row(children: [
+            Expanded(child: SkeletonBox(height: 84, radius: 18)),
+            SizedBox(width: 10),
+            Expanded(child: SkeletonBox(height: 84, radius: 18)),
+            SizedBox(width: 10),
+            Expanded(child: SkeletonBox(height: 84, radius: 18)),
+          ]),
+          SizedBox(height: 24),
+          SkeletonFila(),
+          SkeletonFila(),
+          SkeletonFila(),
+          SkeletonFila(),
+        ]);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Shimmer(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const SkeletonBox(width: 180, height: 24),
-              const SizedBox(height: 24),
-              const Row(children: [
-                Expanded(child: SkeletonBox(height: 84, radius: 16)),
-                SizedBox(width: 12),
-                Expanded(child: SkeletonBox(height: 84, radius: 16)),
-                SizedBox(width: 12),
-                Expanded(child: SkeletonBox(height: 84, radius: 16)),
-              ]),
-              const SizedBox(height: 28),
-              for (var i = 0; i < 5; i++) const SkeletonFila(),
-            ]),
+    return Theme(
+      data: _oscuro ? AppTheme.oscuro() : AppTheme.claro(),
+      child: Scaffold(
+        body: SafeArea(
+          child: Shimmer(
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              child: _cuerpo(),
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+class _Gap extends StatelessWidget {
+  const _Gap();
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 14);
+}
+
+/// Envuelve una pantalla: al abrirse muestra el skeleton un instante y luego
+/// lo desvanece. La pantalla real se construye debajo desde el primer momento.
+class ConSkeleton extends StatefulWidget {
+  final Widget child;
+  final SkeletonTipo tipo;
+  final Duration minimo;
+  const ConSkeleton({
+    super.key,
+    required this.child,
+    this.tipo = SkeletonTipo.lista,
+    this.minimo = const Duration(milliseconds: 450),
+  });
+
+  @override
+  State<ConSkeleton> createState() => _ConSkeletonState();
+}
+
+class _ConSkeletonState extends State<ConSkeleton> {
+  bool _visible = true;
+  bool _quitar = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(widget.minimo, () {
+      if (mounted) setState(() => _visible = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(fit: StackFit.expand, children: [
+      widget.child,
+      if (!_quitar)
+        IgnorePointer(
+          ignoring: !_visible,
+          child: AnimatedOpacity(
+            opacity: _visible ? 1 : 0,
+            duration: const Duration(milliseconds: 250),
+            onEnd: () {
+              if (!_visible && mounted) setState(() => _quitar = true);
+            },
+            child: PantallaSkeleton(tipo: widget.tipo),
+          ),
+        ),
+    ]);
   }
 }

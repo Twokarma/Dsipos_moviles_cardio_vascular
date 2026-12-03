@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class GraficaRueda extends StatelessWidget {
   final double porcentaje; // 0..1
@@ -7,15 +8,16 @@ class GraficaRueda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = porcentaje.clamp(0.0, 1.0).toDouble();
     return SizedBox(
       width: 180,
       height: 180,
       child: CustomPaint(
-        painter: _RuedaPainter(porcentaje),
+        painter: _RuedaPainter(p),
         child: Center(
-          child: Text('${(porcentaje * 100).round()}%',
+          child: Text('${(p * 100).round()}%',
               style: const TextStyle(
-                  fontSize: 32, color: Color(0xFF29AFC6), fontWeight: FontWeight.bold)),
+                  fontSize: 36, fontWeight: FontWeight.w800, color: AppColors.carbon)),
         ),
       ),
     );
@@ -34,9 +36,11 @@ class _RuedaPainter extends CustomPainter {
       ..color = c
       ..style = PaintingStyle.stroke
       ..strokeWidth = grosor;
-    canvas.drawArc(r, -pi / 2, 2 * pi * p, false, pincel(const Color(0xFF29AFC6)));
-    canvas.drawArc(r, -pi / 2 + 2 * pi * p, 2 * pi * (1 - p), false,
-        pincel(const Color(0xFFFFC21A)));
+    canvas.drawArc(r, 0, 2 * pi, false, pincel(AppColors.salvia));
+    if (p > 0) {
+      canvas.drawArc(
+          r, -pi / 2, 2 * pi * p, false, pincel(AppColors.naranja)..strokeCap = StrokeCap.round);
+    }
   }
 
   @override

@@ -1,4 +1,6 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class GraficaLineal extends StatelessWidget {
   final List<double> datos; // 0..1
@@ -23,18 +25,25 @@ class _LineaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const margen = 36.0;
-    final w = size.width - margen - 12;
-    final h = size.height - 28;
-    final grid = Paint()..color = Colors.grey.shade300;
+    final w = size.width - margen - 16;
+    final h = size.height - 30;
+    final grid = Paint()..color = AppColors.salvia;
     final linea = Paint()
-      ..color = const Color(0xFF29AFC6)
+      ..color = AppColors.naranja
       ..strokeWidth = 3
+      ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
-    final punto = Paint()..color = const Color(0xFF29AFC6);
+    final punto = Paint()..color = AppColors.naranja;
+    final borde = Paint()..color = AppColors.cremaClaro;
 
-    void texto(String t, Offset o) {
+    void texto(String t, Offset o, {Color? color, bool negrita = false}) {
       final tp = TextPainter(
-          text: TextSpan(text: t, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+          text: TextSpan(
+              text: t,
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: negrita ? FontWeight.w800 : FontWeight.normal,
+                  color: color ?? AppColors.carbon.withOpacity(0.55))),
           textDirection: TextDirection.ltr)
         ..layout();
       tp.paint(canvas, o);
@@ -50,7 +59,7 @@ class _LineaPainter extends CustomPainter {
     final paso = w / (datos.length - 1);
     final pts = [
       for (var i = 0; i < datos.length; i++)
-        Offset(margen + paso * i, h - h * datos[i].clamp(0.0, 1.0))
+        Offset(margen + paso * i, h - h * datos[i].clamp(0.0, 1.0).toDouble())
     ];
     final path = Path()..moveTo(pts.first.dx, pts.first.dy);
     for (final p in pts.skip(1)) {
@@ -58,9 +67,14 @@ class _LineaPainter extends CustomPainter {
     }
     canvas.drawPath(path, linea);
     for (var i = 0; i < pts.length; i++) {
+      canvas.drawCircle(pts[i], 8, borde);
       canvas.drawCircle(pts[i], 6, punto);
-      texto('$etiqueta ${i + 1}', Offset(pts[i].dx - 12, h + 8));
+      texto('$etiqueta ${i + 1}', Offset(pts[i].dx - 12, h + 10));
     }
+    // Valor del chequeo más reciente
+    texto('${(datos.last * 100).round()}%',
+        Offset(pts.last.dx - 12, max(0, pts.last.dy - 26)),
+        color: AppColors.naranja, negrita: true);
   }
 
   @override

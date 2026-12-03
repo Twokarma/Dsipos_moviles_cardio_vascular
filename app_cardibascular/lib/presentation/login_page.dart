@@ -1,78 +1,104 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../application/controllers/login_controller.dart';
+import 'theme/app_theme.dart';
 
 class LoginPage extends GetView<LoginController> {
   const LoginPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(children: [
-          Container(
-            height: 260,
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [Color(0xFF3AA7CF), Color(0xFF0369A8)]),
-            ),
-            child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              CircleAvatar(
-                  radius: 32,
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.wb_sunny, color: Color(0xFFFFD60A), size: 36)),
-              SizedBox(height: 16),
-              Text('Iniciar sesión',
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(children: [
-              TextField(
-                controller: controller.correoCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                    labelText: 'Correo electrónico',
-                    prefixIcon: Icon(Icons.mail),
-                    border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: controller.passCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(
-                    labelText: 'Contraseña',
-                    prefixIcon: Icon(Icons.lock),
-                    border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 24),
-              Obx(() => SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD60A)),
-                      onPressed: controller.cargando.value ? null : controller.entrar,
-                      child: controller.cargando.value
-                          ? const CircularProgressIndicator()
-                          : const Text('Entrar',
-                              style: TextStyle(
-                                  color: Color(0xFF0369A8), fontWeight: FontWeight.bold)),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                          color: AppColors.carbon, borderRadius: BorderRadius.circular(11)),
+                      child: const Icon(Icons.favorite, color: AppColors.naranja, size: 20),
                     ),
-                  )),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton.icon(
-                  onPressed: controller.entrarConGoogle,
-                  icon: const Icon(Icons.g_mobiledata, size: 32),
-                  label: const Text('Continuar con Google'),
-                ),
+                    const SizedBox(width: 10),
+                    const Text('CardioPulse',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                  ]),
+                  const SizedBox(height: 28),
+                  const _Portada(),
+                  const SizedBox(height: 28),
+                  const Text('Conoce cómo está tu corazón.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, height: 1.05)),
+                  const SizedBox(height: 12),
+                  Text(
+                      'Calcula tu riesgo cardiovascular con un chequeo rutinario y sigue cómo evoluciona.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 15, color: AppColors.carbon.withOpacity(0.7))),
+                  const SizedBox(height: 28),
+                  Obx(() => SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: controller.cargando.value ? null : controller.entrarConGoogle,
+                          icon: controller.cargando.value
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2.5, color: Colors.white))
+                              : const Icon(Icons.login),
+                          label: const Text('Continuar con Google'),
+                        ),
+                      )),
+                  const SizedBox(height: 16),
+                  Text(
+                      'Herramienta educativa y preventiva. No sustituye el diagnóstico de un cardiólogo.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: AppColors.carbon.withOpacity(0.6))),
+                ]),
               ),
-              TextButton(onPressed: () {}, child: const Text('¿Olvidaste tu contraseña?')),
-            ]),
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tarjeta oscura con anillos concéntricos y el corazón, como la portada de la referencia.
+class _Portada extends StatelessWidget {
+  const _Portada();
+
+  Widget _anillo(double d) => Container(
+        width: d,
+        height: d,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.textoClaro.withOpacity(0.12), width: 1.5),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 220,
+      width: double.infinity,
+      decoration:
+          BoxDecoration(color: AppColors.carbon, borderRadius: BorderRadius.circular(32)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: Stack(alignment: Alignment.center, children: [
+          _anillo(260),
+          _anillo(200),
+          _anillo(140),
+          const Icon(Icons.favorite, color: AppColors.naranja, size: 72),
         ]),
       ),
     );

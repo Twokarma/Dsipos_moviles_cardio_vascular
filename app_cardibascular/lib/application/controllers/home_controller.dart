@@ -40,11 +40,27 @@ class HomeController extends GetxController {
     return r;
   }
 
-  Future<void> cerrarSesion() async {
-    await Get.find<AuthService>().logout();
+  void _limpiar() {
     _sesion.limpiar();
     registros.clear();
     ultimo.value = null;
+  }
+
+  Future<void> cerrarSesion() async {
+    await Get.find<AuthService>().logout();
+    _limpiar();
     Get.offAllNamed(Routes.login);
+  }
+
+  /// Cierra la sesión actual y abre el selector de cuentas de Google.
+  Future<void> cambiarCuenta() async {
+    final auth = Get.find<AuthService>();
+    await auth.logout();
+    _limpiar();
+    if (await auth.loginGoogle()) {
+      Get.offAllNamed(Routes.cargando); // busca el perfil de la cuenta nueva
+    } else {
+      Get.offAllNamed(Routes.login);
+    }
   }
 }

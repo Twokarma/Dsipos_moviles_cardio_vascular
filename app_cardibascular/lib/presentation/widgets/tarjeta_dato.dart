@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
+/// Dato resumido: icono, valor grande y etiqueta.
 class TarjetaDato extends StatelessWidget {
   final IconData icono;
   final Color colorIcono;
@@ -10,21 +12,28 @@ class TarjetaDato extends StatelessWidget {
     required this.icono,
     required this.valor,
     required this.etiqueta,
-    this.colorIcono = const Color(0xFFFFC21A),
+    this.colorIcono = AppColors.naranja,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 1,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icono, color: colorIcono),
-          Text(valor, style: const TextStyle(fontSize: 18, color: Color(0xFF0A8FBF))),
-          Text(etiqueta, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        ]),
-      ),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+          color: AppColors.cremaClaro, borderRadius: BorderRadius.circular(18)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icono, color: colorIcono, size: 22),
+        const SizedBox(height: 8),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(valor,
+              style: const TextStyle(
+                  fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.carbon)),
+        ),
+        Text(etiqueta,
+            style: TextStyle(fontSize: 12, color: AppColors.carbon.withOpacity(0.6))),
+      ]),
     );
   }
 }
