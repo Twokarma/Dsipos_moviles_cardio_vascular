@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../models/registro_model.dart';
+import '../../models/reporte_model.dart';
 import '../services/api_service.dart';
 
 Map<String, dynamic> _mapa(dynamic x) => Map<String, dynamic>.from(x as Map);
@@ -10,6 +11,12 @@ class RegistroRepository extends GetxService {
 
   // ---- cuenta / perfil
   Future<Map<String, dynamic>> pull() async => _mapa(await _api.get('/v1/sync/pull'));
+
+  Future<Map<String, dynamic>> me() async => _mapa(await _api.get('/v1/me'));
+
+  Future<void> borrarCuenta() => _api.delete('/v1/me');
+
+  Future<Map<String, dynamic>> exportar() async => _mapa(await _api.get('/v1/export'));
 
   Future<Map<String, dynamic>> crearPerfil({
     String? alias,
@@ -23,10 +30,28 @@ class RegistroRepository extends GetxService {
       }));
 
   // ---- consentimientos
+  Future<Map<String, dynamic>> consentimientos() async =>
+      _mapa(await _api.get('/v1/consentimientos'));
+
   Future<void> decidirConsentimiento(String tipo, bool aceptado, {String version = '1.0'}) =>
       _api.post('/v1/consentimientos', {'tipo': tipo, 'version': version, 'aceptado': aceptado});
 
-  // ---- evaluaciones
+  // ---- registro de consultas y evaluaciones
+  Future<Map<String, dynamic>> crearConsulta({
+    required String perfilId,
+    required String fecha, // yyyy-MM-dd
+    String? profesional,
+    String? motivo,
+    String? notas,
+  }) async =>
+      _mapa(await _api.post('/v1/consultas', {
+        'perfil_id': perfilId,
+        'fecha': fecha,
+        'profesional': profesional,
+        'motivo': motivo,
+        'notas': notas,
+      }));
+
   Future<RegistroModel> evaluar(Map<String, dynamic> chequeo, String perfilId) async =>
       RegistroModel.fromJson(
           _mapa(await _api.post('/v1/evaluaciones', {...chequeo, 'perfil_id': perfilId})));
@@ -36,7 +61,21 @@ class RegistroRepository extends GetxService {
     return (r as List).map((e) => RegistroModel.fromJson(_mapa(e))).toList();
   }
 
-  // ---- gráficas
+  // ---- historial comparado y gráficas
+  Future<Map<String, dynamic>> comparar(String idA, String idB) async =>
+      _mapa(await _api.get('/v1/historial/comparar', query: {'a': idA, 'b': idB}));
+
+  Future<Map<String, dynamic>> variables(
+    String perfilId,
+    List<String> nombres, {
+    DateTime? desde,
+  }) async =>
+      _mapa(await _api.get('/v1/graficas/variables', query: {
+        'perfil_id': perfilId,
+        'variables': nombres.join(','),
+        if (desde != null) 'desde': desde.toUtc().toIso8601String(),
+      }));
+
   Future<List<double>> riesgo(String perfilId, {DateTime? desde}) async {
     final r = await _api.get('/v1/graficas/riesgo', query: {
       'perfil_id': perfilId,
@@ -60,7 +99,15 @@ class RegistroRepository extends GetxService {
     };
   }
 
-  // ---- consejos (público; reglas locales o Gemini si hay consentimiento)
+  // ---- consulta: guía de preguntas y recomendaciones por perfil
+  Future<Map<String, dynamic>> guia(String perfilId) async =>
+      _mapa(await _api.get('/v1/perfiles/$perfilId/guia'));
+
+  /// Gemini si hay consentimiento y clave; si no, reglas locales. No se guarda nada.
+  Future<Map<String, dynamic>> recomendaciones(String perfilId) async =>
+      _mapa(await _api.post('/v1/perfiles/$perfilId/recomendaciones', null));
+
+  // ---- consejos sueltos a partir de factores (usado por el resultado)
   Future<List<ConsejoModel>> consejos(List<FactorModel> factores) async {
     final r = _mapa(await _api.post(
         '/v1/advice', {'factores': factores.map((f) => f.paraConsejos()).toList()}));
@@ -68,4 +115,19 @@ class RegistroRepository extends GetxService {
         .map((e) => ConsejoModel('${e['area']}', '${e['texto']}'))
         .toList();
   }
+
+  // ---- reportes para el médico
+  Future<ReporteCreado> crearReporte(String perfilId, {int dias = 7}) async =>
+      ReporteCreado.fromJson(
+          _mapa(await _api.post('/v1/reportes', {'perfil_id': perfilId, 'dias': dias})));
+
+  Future<List<ReporteModel>> reportes() async {
+    final r = await _api.get('/v1/reportes');
+    return (r as List).map((e) => ReporteModel.fromJson(_mapa(e))).toList();
+  }
+
+  Future<void> revocarReporte(String reporteId) => _api.delete('/v1/reportes/$reporteId');
+
+  Future<AccesosReporte> accesosReporte(String reporteId) async =>
+      AccesosReporte.fromJson(_mapa(await _api.get('/v1/reportes/$reporteId/accesos')));
 }

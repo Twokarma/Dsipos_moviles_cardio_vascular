@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../application/controllers/home_controller.dart';
 import '../../application/controllers/sesion_controller.dart';
+import '../../application/routes/app_routes.dart';
 import '../../data/services/auth_service.dart';
 import '../theme/app_theme.dart';
 
@@ -91,6 +92,22 @@ class MenuUsuario extends StatelessWidget {
                         icono: Icons.person_outline,
                         titulo: 'Sexo',
                         valor: sesion.sexoTexto.isEmpty ? '—' : sesion.sexoTexto),
+                    const SizedBox(height: 10),
+                    _Acceso(
+                      icono: Icons.event_available_outlined,
+                      titulo: 'Preparar mi consulta',
+                      onTap: () => _ir(context, Routes.consulta),
+                    ),
+                    _Acceso(
+                      icono: Icons.share_outlined,
+                      titulo: 'Reportes para mi médico',
+                      onTap: () => _ir(context, Routes.reportes),
+                    ),
+                    _Acceso(
+                      icono: Icons.manage_accounts_outlined,
+                      titulo: 'Mi cuenta y mis datos',
+                      onTap: () => _ir(context, Routes.cuenta),
+                    ),
                   ]);
                 }),
               ),
@@ -125,6 +142,42 @@ class MenuUsuario extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// Cierra el menú y abre la pantalla indicada.
+void _ir(BuildContext context, String ruta) {
+  Navigator.of(context).pop();
+  Get.toNamed(ruta);
+}
+
+class _Acceso extends StatelessWidget {
+  final IconData icono;
+  final String titulo;
+  final VoidCallback onTap;
+  const _Acceso({required this.icono, required this.titulo, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+            border: Border(
+                bottom: BorderSide(color: AppColors.textoClaro.withOpacity(0.12)))),
+        child: Row(children: [
+          Icon(icono, color: AppColors.naranja, size: 22),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(titulo,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textoClaro)),
+          ),
+          Icon(Icons.chevron_right, color: AppColors.textoClaro.withOpacity(0.6)),
+        ]),
       ),
     );
   }

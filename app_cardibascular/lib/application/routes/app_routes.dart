@@ -6,4 +6,7 @@ abstract class Routes {
   static const evaluacion = '/evaluacion';
   static const resultado = '/resultado';
   static const graficas = '/graficas';
+  static const cuenta = '/cuenta';
+  static const reportes = '/reportes';
+  static const consulta = '/consulta';
 }

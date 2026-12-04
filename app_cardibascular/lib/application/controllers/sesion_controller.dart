@@ -64,8 +64,30 @@ class SesionController extends GetxController {
     return true;
   }
 
-  /// Ejecuta [accion]; si la API responde 403 pide el consentimiento y reintenta una vez.
-  Future<T?> conConsentimiento<T>(Future<T> Function() accion) async {
+  /// Textos del diálogo de consentimiento según el tipo que pide la API.
+  static const _textosConsentimiento = {
+    'sincronizacion': (
+      'Sincronizar tus datos',
+      'Para guardar tu historial y usarlo desde varios dispositivos, tus datos de salud '
+          'se guardan en el servidor, ligados a tu cuenta. Puedes revocarlo cuando quieras.',
+    ),
+    'compartir_reporte': (
+      'Compartir un reporte',
+      'Para crear un enlace que tu médico pueda abrir, el reporte sale del servidor '
+          'mientras el enlace esté vigente. Caduca solo y puedes revocarlo cuando quieras.',
+    ),
+    'gemini': (
+      'Recomendaciones con IA',
+      'Para generar consejos personalizados, enviamos a Google Gemini tus factores de riesgo '
+          'principales, sin valores exactos ni tu nombre. Puedes revocarlo cuando quieras.',
+    ),
+  };
+
+  /// Ejecuta [accion]; si la API responde 403 pide el consentimiento [tipo] y reintenta una vez.
+  Future<T?> conConsentimiento<T>(
+    Future<T> Function() accion, {
+    String tipo = 'sincronizacion',
+  }) async {
     try {
       return await accion();
     } on DioException catch (e) {
@@ -73,11 +95,10 @@ class SesionController extends GetxController {
         Get.snackbar('Error', ApiService.mensaje(e));
         return null;
       }
+      final textos = _textosConsentimiento[tipo] ?? _textosConsentimiento['sincronizacion']!;
       final acepta = await Get.dialog<bool>(AlertDialog(
-        title: const Text('Sincronizar tus datos'),
-        content: const Text(
-            'Para guardar tu historial y usarlo desde varios dispositivos, tus datos de salud '
-            'se guardan en el servidor, ligados a tu cuenta. Puedes revocarlo cuando quieras.'),
+        title: Text(textos.$1),
+        content: Text(textos.$2),
         actions: [
           TextButton(onPressed: () => Get.back(result: false), child: const Text('No')),
           ElevatedButton(onPressed: () => Get.back(result: true), child: const Text('Acepto')),
@@ -85,7 +106,7 @@ class SesionController extends GetxController {
       ));
       if (acepta != true) return null;
       try {
-        await _repo.decidirConsentimiento('sincronizacion', true);
+        await _repo.decidirConsentimiento(tipo, true);
         return await accion();
       } catch (e2) {
         Get.snackbar('Error', ApiService.mensaje(e2));

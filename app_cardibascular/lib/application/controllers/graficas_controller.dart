@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:printing/printing.dart';
 import '../../data/repositories/registro_repository.dart';
 import '../../data/services/pdf_service.dart';
+import '../../models/comparacion_model.dart';
 import 'home_controller.dart';
 import 'sesion_controller.dart';
 
@@ -13,8 +14,13 @@ class GraficasController extends GetxController {
   final periodo = 0.obs;
   static const _dias = [7, 30, 365];
 
+  /// Variables clínicas que se grafican (nombres de la API).
+  static const variablesGraficadas = ['chol', 'trestbps', 'thalach'];
+
   final serie = <double>[].obs; // probabilidades 0..1, de más antigua a más reciente
   final distribucion = <String, int>{}.obs;
+  final variables = <String, List<double>>{}.obs; // nombre -> valores en orden cronológico
+  final comparacion = Rxn<ComparacionModel>(); // último chequeo vs. el anterior
   final cargando = false.obs;
   final generandoPdf = false.obs;
 
@@ -35,7 +41,38 @@ class GraficasController extends GetxController {
     if (r != null) serie.assignAll(r.length > 8 ? r.sublist(r.length - 8) : r);
     final d = await _sesion.conConsentimiento(() => _repo.distribucion(id, desde: desde));
     if (d != null) distribucion.assignAll(d);
+    final v = await _sesion.conConsentimiento(
+        () => _repo.variables(id, variablesGraficadas, desde: desde));
+    if (v != null) variables.assignAll(_valoresPorVariable(v));
+    await _cargarComparacion();
     cargando.value = false;
+  }
+
+  /// Compara los dos chequeos más recientes (si hay al menos dos en el historial).
+  Future<void> _cargarComparacion() async {
+    final registros = Get.find<HomeController>().registros;
+    if (registros.length < 2) {
+      comparacion.value = null;
+      return;
+    }
+    final r = await _sesion.conConsentimiento(
+        () => _repo.comparar(registros[1].id, registros[0].id));
+    comparacion.value = r == null ? null : ComparacionModel.fromJson(r);
+  }
+
+  /// Convierte {variable: [{fecha, valor}, ...]} en {variable: [valor, ...]}, ignorando nulos.
+  static Map<String, List<double>> _valoresPorVariable(Map<String, dynamic> raw) {
+    final salida = <String, List<double>>{};
+    for (final e in raw.entries) {
+      if (e.value is! List) continue;
+      salida[e.key] = (e.value as List)
+          .whereType<Map>()
+          .map((p) => p['valor'])
+          .whereType<num>()
+          .map((n) => n.toDouble())
+          .toList();
+    }
+    return salida;
   }
 
   void cambiarPeriodo(int i) {

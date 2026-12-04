@@ -1,17 +1,23 @@
 import 'package:get/get.dart';
 import '../../presentation/cargando_page.dart';
+import '../../presentation/consulta_page.dart';
+import '../../presentation/cuenta_page.dart';
 import '../../presentation/evaluacion_page.dart';
 import '../../presentation/graficas_page.dart';
 import '../../presentation/home.dart';
 import '../../presentation/login_page.dart';
 import '../../presentation/perfil_page.dart';
+import '../../presentation/reportes_page.dart';
 import '../../presentation/resultado_page.dart';
 import '../../presentation/widgets/skeleton.dart';
 import '../controllers/cargando_controller.dart';
+import '../controllers/consulta_controller.dart';
+import '../controllers/cuenta_controller.dart';
 import '../controllers/evaluacion_controller.dart';
 import '../controllers/graficas_controller.dart';
 import '../controllers/login_controller.dart';
 import '../controllers/perfil_controller.dart';
+import '../controllers/reportes_controller.dart';
 import '../controllers/resultado_controller.dart';
 import 'app_routes.dart';
 
@@ -48,5 +54,20 @@ class AppPages {
         page: () => const ConSkeleton(
             tipo: SkeletonTipo.graficas, child: GraficasPage()),
         binding: BindingsBuilder(() => Get.lazyPut(() => GraficasController()))),
+    GetPage(
+        name: Routes.cuenta,
+        page: () => const ConSkeleton(
+            tipo: SkeletonTipo.lista, child: CuentaPage()),
+        binding: BindingsBuilder(() => Get.lazyPut(() => CuentaController()))),
+    GetPage(
+        name: Routes.reportes,
+        page: () => const ConSkeleton(
+            tipo: SkeletonTipo.lista, child: ReportesPage()),
+        binding: BindingsBuilder(() => Get.lazyPut(() => ReportesController()))),
+    GetPage(
+        name: Routes.consulta,
+        page: () => const ConSkeleton(
+            tipo: SkeletonTipo.formulario, child: ConsultaPage()),
+        binding: BindingsBuilder(() => Get.lazyPut(() => ConsultaController()))),
   ];
 }

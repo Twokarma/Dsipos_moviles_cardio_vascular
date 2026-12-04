@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../application/controllers/graficas_controller.dart';
+import '../models/registro_model.dart';
 import 'theme/app_theme.dart';
 import 'widgets/chip_categoria.dart';
 import 'widgets/encabezado.dart';
@@ -11,6 +12,10 @@ import 'widgets/skeleton.dart';
 
 class GraficasPage extends GetView<GraficasController> {
   const GraficasPage({super.key});
+
+  static const _unidades = {'chol': 'mg/dl', 'trestbps': 'mmHg', 'thalach': 'lpm'};
+
+  static String _fmtValor(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 
   /// Hoja inferior que explica cómo se calcula cada gráfica.
   void _info(String titulo, List<String> parrafos) {
@@ -181,6 +186,83 @@ class GraficasPage extends GetView<GraficasController> {
                             ]),
                           ),
                         ]);
+                      }),
+                      // Último chequeo frente al anterior (historial comparado)
+                      Obx(() {
+                        final c = controller.comparacion.value;
+                        if (c == null) return const SizedBox.shrink();
+                        final subio = c.diferenciaPuntos > 0;
+                        return _Tarjeta(
+                          titulo: 'Último frente al anterior',
+                          onInfo: () => _info('Cómo se compara', const [
+                            'Compara el chequeo más reciente con el inmediatamente anterior.',
+                            'La diferencia está en puntos porcentuales de probabilidad. Las variables que cambiaron muestran el valor anterior y el nuevo.',
+                          ]),
+                          hijo: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(
+                              '${c.diferenciaPuntos > 0 ? '+' : ''}${c.diferenciaPuntos.toStringAsFixed(1)} puntos',
+                              style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  color: c.diferenciaPuntos == 0
+                                      ? AppColors.carbon
+                                      : (subio ? AppColors.elevado : AppColors.bajo)),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                                'Pasó de ${(c.probAnterior * 100).round()} % a ${(c.probReciente * 100).round()} % de probabilidad.',
+                                style: const TextStyle(color: AppColors.carbon)),
+                            const SizedBox(height: 10),
+                            if (c.cambios.isEmpty)
+                              Text('Ninguna variable clínica cambió entre los dos chequeos.',
+                                  style: TextStyle(color: AppColors.carbon.withOpacity(0.7)))
+                            else
+                              for (final ch in c.cambios)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(
+                                      '• ${FactorModel.nombres[ch.variable] ?? ch.variable}: ${ch.antes} → ${ch.despues}',
+                                      style: const TextStyle(color: AppColors.carbon)),
+                                ),
+                          ]),
+                        );
+                      }),
+                      // Valores clínicos en el tiempo (último valor y cuántos registros hay)
+                      Obx(() {
+                        if (controller.variables.isEmpty) return const SizedBox.shrink();
+                        return _Tarjeta(
+                          titulo: 'Mis valores clínicos',
+                          onInfo: () => _info('Valores clínicos', const [
+                            'Muestra el último valor registrado de cada variable en el período elegido.',
+                            'Son los datos que guardaste en cada chequeo; no son un diagnóstico.',
+                          ]),
+                          hijo: Column(children: [
+                            for (final e in controller.variables.entries)
+                              if (e.value.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Row(children: [
+                                    Expanded(
+                                      child: Text(
+                                          FactorModel.nombres[e.key] ?? e.key,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.carbon)),
+                                    ),
+                                    Text(
+                                        '${_fmtValor(e.value.last)} ${_unidades[e.key] ?? ''}'.trim(),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.carbon)),
+                                    const SizedBox(width: 8),
+                                    Text('${e.value.length} reg.',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColors.carbon.withOpacity(0.6))),
+                                  ]),
+                                ),
+                          ]),
+                        );
                       }),
                       // Reporte en PDF
                       _Tarjeta(
